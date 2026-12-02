@@ -3,7 +3,7 @@
 Dokumen pelacak tahap. Perbarui hanya berdasarkan pekerjaan yang benar-benar dilakukan dan bukti yang tersedia.
 
 **Status global:** Sedang Dikerjakan  
-**Tahap aktif:** Tahap 06 — Cabang, Pembinaan & Konten  
+**Tahap aktif:** Tahap 07 — Prestasi, Sertifikat & Jurnal  
 **Versi roadmap:** 2.0  
 **Pemilik keputusan produk:** Pemilik proyek PIMPDA 145 Kabupaten Serang
 
@@ -17,8 +17,8 @@ Dokumen pelacak tahap. Perbarui hanya berdasarkan pekerjaan yang benar-benar dil
 | 03 | UI/UX & design system | Lulus | `docs/design/` (5 deliverable) + `docs/reports/PHASE-03-REPORT.md` | Ya (2026-12-02) |
 | 04 | Fondasi, auth & permission | Lulus | `docs/setup/SETUP-LOCAL.md`, `docs/reports/PHASE-04-REPORT.md`; kode Laravel di `app/`, `database/`, `routes/`, `resources/`, `tests/`; repo GitHub https://github.com/Pimda145/pimpda145-website (commit f0dbcf0046863dcfa311be2a4da2e13f7c5c7fae) | Ya (2026-12-02) |
 | 05 | Keanggotaan & dashboard | Lulus | `docs/reports/PHASE-05-REPORT.md`; kode di `app/Services/MemberService.php`, `app/Http/Controllers/` (ApiMember, ApiLevel, Dashboard, Profile, Admin), `resources/views/` (dashboard Admin/anggota, admin/members, profile), `tests/Feature/` (MemberManagement, Profile, Dashboard); repo GitHub https://github.com/Pimda145/pimpda145-website (commit 339711418df3d18d46c4ec0756ce93025bb701bf) | Ya (2026-12-03) |
-| 06 | Cabang, pembinaan & konten | Menunggu Review | `docs/reports/PHASE-06-REPORT.md`; 17 migration Tahap 2, 17 model, 3 service, 2 policy, 11 Form Request, 7 API controller (B1–B20, C1–C35, P1–P7), 8 web controller, 34 view baru + beranda; tes 101 lulus / 478 assertions, 1 skipped | Belum |
-| 07 | Prestasi, sertifikat & jurnal | Belum Dimulai | — | Belum |
+| 06 | Cabang, pembinaan & konten | Lulus | `docs/reports/PHASE-06-REPORT.md`; 17 migration Tahap 2, 17 model, 3 service, 2 policy, 11 Form Request, 7 API controller (B1–B20, C1–C35, P1–P7), 8 web controller, 34 view baru + beranda; tes 101 lulus / 478 assertions, 1 skipped; repo GitHub https://github.com/Pimda145/pimpda145-website (commit ab2432be175843baf9ea455b84da0a8b9cfcb9b9 + sync 132bdc8065040bd922bac81bef8b6387455a52fd) | Ya (2026-12-03) |
+| 07 | Prestasi, sertifikat & jurnal | Menunggu Review | `docs/reports/PHASE-07-REPORT.md`; 5 migration Tahap 3, 5 model, 1 service, 1 policy, 7 Form Request, 3 API controller (H1–H21), 4 web controller, 14 view baru; tes 113 lulus / 584 assertions, 1 skipped | Belum |
 | 08 | UKT, pembayaran & ujian | Belum Dimulai | — | Belum |
 | 09 | Admin, laporan & notifikasi | Belum Dimulai | — | Belum |
 | 10 | QA, keamanan & UAT | Belum Dimulai | — | Belum |
@@ -52,7 +52,9 @@ Status yang diperbolehkan: `Belum Dimulai`, `Sedang Dikerjakan`, `Menunggu Revie
 | 2026-12-02 | 04 | Tahap 04 disetujui pemilik proyek → Lulus; proyek di-push ke GitHub (repo private Pimda145/pimpda145-website, commit f0dbcf0046863dcfa311be2a4da2e13f7c5c7fae, 181 file). | https://github.com/Pimda145/pimpda145-website | — |
 | 2026-12-02 | 05 | Tahap 05 selesai dikerjakan; status Menunggu Review. Admin CRUD/pencarian anggota, profil dengan penguncian field backend, 15 klasifikasi + Melati placeholder, dashboard Admin/anggota + sidebar dinamis, riwayat level/audit. Tanpa migration baru; import massal deferred. | `docs/reports/PHASE-05-REPORT.md`; `app/Services/MemberService.php`, `app/Http/Controllers/`, `resources/views/`, `tests/Feature/` | `php artisan test`: 81 lulus / 374 assertions, 1 skipped (40 test Tahap 04 tetap hijau + 42 baru); uji konkurensi MySQL 1 lulus / 13 assertions; 53 rute terverifikasi; verifikasi live-server (curl): dashboard Admin/anggota, 403 untuk anggota di /admin, 422 untuk ubah NBDTS sendiri. |
 | 2026-12-03 | 05 | Tahap 05 disetujui pemilik proyek → Lulus; di-push ke GitHub (commit 339711418df3d18d46c4ec0756ce93025bb701bf, 209 file). | https://github.com/Pimda145/pimpda145-website | — |
-| 2026-12-03 | 06 | Tahap 06 selesai dikerjakan; status Menunggu Review (menunggu persetujuan pemilik). 17 migration Tahap 2 + 17 model + 3 service + 2 policy + 11 Form Request + 7 API controller (B1–B20, C1–C35, P1–P7) + 8 web controller + 34 view baru + beranda publik; sidebar diperbarui per permission. Default aman U-004/U-012 diterapkan dan didokumentasikan di laporan. | `docs/reports/PHASE-06-REPORT.md`; `app/Services/`, `app/Policies/`, `app/Http/Controllers/`, `resources/views/`, `tests/Feature/` | `php artisan test`: 101 lulus / 478 assertions, 1 skipped (81 tes Tahap 04–05 tetap hijau + 20 baru); `migrate:fresh --seed` MySQL dev OK (35 tabel, data cabang/materi 0 — empty state jujur); verifikasi live-server (curl): beranda 200, statistik publik 200, cabang publik 200. 3 bug ditemukan & diperbaiki saat pengujian (lihat laporan §5). |
+| 2026-12-03 | 06 | Tahap 06 disetujui pemilik proyek → Lulus; di-push ke GitHub (commit ab2432be175843baf9ea455b84da0a8b9cfcb9b9, 311 file) + sync post-push cleanup (commit 132bdc8065040bd922bac81bef8b6387455a52fd). | https://github.com/Pimda145/pimpda145-website | — |
+| 2026-12-03 | 07 | Tahap 07 dimulai. | `prompts/PHASE-07-ACHIEVEMENTS-CERTIFICATES.md` | — |
+| 2026-12-03 | 07 | Tahap 07 selesai dikerjakan; status Menunggu Review (menunggu persetujuan pemilik). 5 migration Tahap 3 + 5 model + 1 service + 1 policy + 7 Form Request + 3 API controller (H1–H21) + 4 web controller + 14 view baru; dashboard + sidebar diperbarui; QR verification tidak dibangun (deferred). MySQL dev dipulihkan pasca-restart VM (user + DB dibuat ulang, migrate --seed 40 tabel). | `docs/reports/PHASE-07-REPORT.md`; `app/Services/AchievementService.php`, `app/Policies/`, `app/Http/Controllers/`, `resources/views/`, `tests/Feature/` | `php artisan test`: 113 lulus / 584 assertions, 1 skipped (101 tes Tahap 04–06 tetap hijau + 12 baru); `migrate --seed` MySQL dev OK (40 tabel, prestasi/sertifikat/jurnal 0 — empty state jujur); verifikasi live-server (curl): beranda 200, /prestasi tamu 302, api/achievements tamu 401. 2 bug ditemukan & diperbaiki saat pengujian (lihat laporan §5). |
 
 ## Cara memperbarui
 

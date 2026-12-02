@@ -1,6 +1,8 @@
 <?php
 
+use App\Http\Controllers\AchievementController;
 use App\Http\Controllers\ActivityController;
+use App\Http\Controllers\Admin\AchievementController as AdminAchievementController;
 use App\Http\Controllers\Admin\BranchController as AdminBranchController;
 use App\Http\Controllers\Admin\ContentController as AdminContentController;
 use App\Http\Controllers\Admin\LevelController;
@@ -8,8 +10,10 @@ use App\Http\Controllers\Admin\MemberController as AdminMemberController;
 use App\Http\Controllers\AnnouncementController;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\BranchController;
+use App\Http\Controllers\CertificateController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\GalleryController;
+use App\Http\Controllers\JournalController;
 use App\Http\Controllers\MaterialController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\PublicController;
@@ -17,7 +21,8 @@ use Illuminate\Support\Facades\Route;
 
 /*
  * Routes web — Tahap 04 (fondasi) + Tahap 05 (keanggotaan & dashboard)
- * + Tahap 06 (cabang, materi, kegiatan, galeri, pengumuman).
+ * + Tahap 06 (cabang, materi, kegiatan, galeri, pengumuman)
+ * + Tahap 07 (prestasi, sertifikat, jurnal).
  * Publik: beranda + login/reset. Portal/Admin: dashboard, profil sendiri,
  * dan panel Admin (A-01 s.d. A-06) — semua memeriksa permission di backend.
  */
@@ -78,6 +83,31 @@ Route::middleware(['auth', 'account.active'])->group(function (): void {
 
     Route::get('/pengumuman', [AnnouncementController::class, 'index'])->name('announcements.index');
     Route::get('/pengumuman/{announcement}', [AnnouncementController::class, 'show'])->name('announcements.show');
+
+    // Prestasi, sertifikat & jurnal (Tahap 07).
+    Route::get('/prestasi', [AchievementController::class, 'index'])->name('achievements.index');
+    Route::get('/prestasi/baru', [AchievementController::class, 'create'])->name('achievements.create');
+    Route::post('/prestasi', [AchievementController::class, 'store'])->name('achievements.store');
+    Route::get('/prestasi/{achievement}', [AchievementController::class, 'show'])->name('achievements.show');
+    Route::get('/prestasi/{achievement}/edit', [AchievementController::class, 'edit'])->name('achievements.edit');
+    Route::patch('/prestasi/{achievement}', [AchievementController::class, 'update'])->name('achievements.update');
+    Route::post('/prestasi/{achievement}/kirim', [AchievementController::class, 'submit'])->name('achievements.submit');
+    Route::post('/prestasi/{achievement}/bukti', [AchievementController::class, 'attachFile'])->name('achievements.files.store');
+
+    Route::get('/sertifikat', [CertificateController::class, 'index'])->name('certificates.index');
+    Route::get('/sertifikat/baru', [CertificateController::class, 'create'])->name('certificates.create');
+    Route::post('/sertifikat', [CertificateController::class, 'store'])->name('certificates.store');
+    Route::get('/sertifikat/{certificate}', [CertificateController::class, 'show'])->name('certificates.show');
+    Route::get('/sertifikat/{certificate}/edit', [CertificateController::class, 'edit'])->name('certificates.edit');
+    Route::patch('/sertifikat/{certificate}', [CertificateController::class, 'update'])->name('certificates.update');
+
+    Route::get('/jurnal', [JournalController::class, 'index'])->name('journals.index');
+    Route::get('/jurnal/baru', [JournalController::class, 'create'])->name('journals.create');
+    Route::post('/jurnal', [JournalController::class, 'store'])->name('journals.store');
+    Route::get('/jurnal/{journal}', [JournalController::class, 'show'])->name('journals.show');
+    Route::get('/jurnal/{journal}/edit', [JournalController::class, 'edit'])->name('journals.edit');
+    Route::patch('/jurnal/{journal}', [JournalController::class, 'update'])->name('journals.update');
+    Route::post('/jurnal/{journal}/ajukan', [JournalController::class, 'submit'])->name('journals.submit');
 
     // Panel Admin — memerlukan `admin.access` (diperiksa backend).
     Route::prefix('admin')->middleware('can:admin.access')->group(function (): void {
@@ -156,5 +186,17 @@ Route::middleware(['auth', 'account.active'])->group(function (): void {
         Route::post('/galeri/{album}/terbit', [AdminContentController::class, 'publishGalleryAlbum'])->name('admin.gallery.publish');
         Route::post('/galeri/{album}/item', [AdminContentController::class, 'addGalleryItem'])->name('admin.gallery.items.store');
         Route::delete('/galeri/item/{item}', [AdminContentController::class, 'deleteGalleryItem'])->name('admin.gallery.items.destroy');
+
+        // Antrean tinjauan prestasi, sertifikat & jurnal (Tahap 07).
+        Route::get('/tinjauan', [AdminAchievementController::class, 'index'])->name('admin.achievements.index');
+        Route::get('/tinjauan/prestasi/{achievement}', [AdminAchievementController::class, 'showAchievement'])->name('admin.achievements.show');
+        Route::post('/tinjauan/prestasi/{achievement}/tinjau', [AdminAchievementController::class, 'reviewAchievement'])->name('admin.achievements.review');
+        Route::get('/tinjauan/sertifikat/terbitkan', [AdminAchievementController::class, 'createCertificate'])->name('admin.certificates.issue.create');
+        Route::post('/tinjauan/sertifikat/terbitkan', [AdminAchievementController::class, 'issueCertificate'])->name('admin.certificates.issue.store');
+        Route::get('/tinjauan/sertifikat/{certificate}', [AdminAchievementController::class, 'showCertificate'])->name('admin.certificates.show');
+        Route::post('/tinjauan/sertifikat/{certificate}/verifikasi', [AdminAchievementController::class, 'verifyCertificate'])->name('admin.certificates.verify');
+        Route::post('/tinjauan/sertifikat/{certificate}/cabut', [AdminAchievementController::class, 'revokeCertificate'])->name('admin.certificates.revoke');
+        Route::get('/tinjauan/jurnal/{journal}', [AdminAchievementController::class, 'showJournal'])->name('admin.journals.show');
+        Route::post('/tinjauan/jurnal/{journal}/tinjau', [AdminAchievementController::class, 'reviewJournal'])->name('admin.journals.review');
     });
 });

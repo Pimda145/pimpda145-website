@@ -40,7 +40,17 @@
             <dt>Pembayaran terakhir</dt>
             <dd><span class="muted">Belum ada data — modul pembayaran (Tahap 08) belum tersedia.</span></dd>
             <dt>Prestasi</dt>
-            <dd><span class="muted">Belum ada data — modul prestasi (Tahap 07) belum tersedia.</span></dd>
+            <dd>{{ $achievementSummary['achievements_approved'] }} disetujui dari {{ $achievementSummary['achievements_total'] }} diajukan
+                @if($achievementSummary['achievements_pending'] > 0)
+                    &middot; {{ $achievementSummary['achievements_pending'] }} menunggu tinjauan
+                @endif
+                &middot; <a href="{{ route('achievements.index') }}">Lihat prestasi</a></dd>
+            <dt>Sertifikat</dt>
+            <dd>{{ $achievementSummary['certificates_verified'] }} terverifikasi dari {{ $achievementSummary['certificates_total'] }}
+                &middot; <a href="{{ route('certificates.index') }}">Lihat sertifikat</a></dd>
+            <dt>Jurnal</dt>
+            <dd>{{ $achievementSummary['journals_approved'] }} disetujui dari {{ $achievementSummary['journals_total'] }} ditulis
+                &middot; <a href="{{ route('journals.index') }}">Lihat jurnal</a></dd>
         </dl>
     </div>
 

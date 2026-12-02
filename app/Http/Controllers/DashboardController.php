@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Http\Controllers;
 
 use App\Models\Account;
+use App\Services\AchievementService;
 use App\Services\MemberService;
 use App\Services\PermissionService;
 use Illuminate\Http\RedirectResponse;
@@ -25,6 +26,7 @@ class DashboardController extends Controller
     public function __construct(
         private readonly MemberService $members,
         private readonly PermissionService $permissions,
+        private readonly AchievementService $achievements,
     ) {}
 
     public function index(): View|RedirectResponse
@@ -41,6 +43,7 @@ class DashboardController extends Controller
             'account' => $account,
             'member' => $member,
             'rankHistoryCount' => $member->rankHistories()->count(),
+            'achievementSummary' => $this->achievements->memberSummary($member),
         ]);
     }
 
@@ -58,6 +61,7 @@ class DashboardController extends Controller
             'totalAccounts' => array_sum($byStatus),
             'pendingActivation' => $byStatus[Account::STATUS_PENDING_ACTIVATION] ?? 0,
             'recentActivity' => $this->members->recentActivity(10),
+            'reviewQueues' => $this->achievements->reviewQueues(),
         ]);
     }
 }

@@ -5,7 +5,10 @@ declare(strict_types=1);
 namespace App\Services;
 
 use App\Models\Account;
+use App\Models\AchievementFile;
+use App\Models\Certificate;
 use App\Models\FileAsset;
+use App\Models\Journal;
 use App\Models\MaterialAttachment;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
@@ -95,7 +98,9 @@ class FileService
      * Apakah akun ini boleh mengunduh file ini?
      * - visibility public: siapa pun (dipakai item galeri terbit).
      * - visibility private: Admin/pengelola konten, pengunggah sendiri,
-     *   atau anggota yang berhak atas materi yang melampirkan file ini.
+     *   atau anggota yang berhak atas materi yang melampirkan file ini,
+     *   atau pemilik/reviewer data prestasi, sertifikat, dan jurnal yang
+     *   memakai file ini (Tahap 07).
      */
     public function canDownload(?Account $account, FileAsset $asset): bool
     {
@@ -126,6 +131,45 @@ class FileService
             return $attachment->material->isPublishedNow()
                 && $permissions->has($account, 'material.view')
                 && $attachment->material->visibleToAudience($account);
+        }
+
+        // Bukti prestasi: pemilik prestasi atau reviewer prestasi.
+        $achievementFile = AchievementFile::query()
+            ->with('achievement')
+            ->where('file_asset_id', $asset->id)
+            ->first();
+
+        if ($achievementFile !== null && $achievementFile->achievement !== null) {
+            $ownerId = (int) $achievementFile->achievement->member->account_id;
+
+            return $ownerId === (int) $account->id
+                || $permissions->has($account, 'achievement.review');
+        }
+
+        // File sertifikat: pemilik sertifikat atau verifier.
+        $certificate = Certificate::query()
+            ->where('file_asset_id', $asset->id)
+            ->first();
+
+        if ($certificate !== null) {
+            $ownerId = (int) $certificate->member->account_id;
+
+            return $ownerId === (int) $account->id
+                || $permissions->has($account, 'certificate.verify');
+        }
+
+        // Dokumen jurnal: penulis (utama/tambahan), reviewer, atau anggota
+        // bila jurnal sudah disetujui.
+        $journal = Journal::query()
+            ->where('file_asset_id', $asset->id)
+            ->first();
+
+        if ($journal !== null) {
+            if ($journal->isAuthor($account) || $permissions->has($account, 'journal.review')) {
+                return true;
+            }
+
+            return $journal->review_status === Journal::STATUS_APPROVED;
         }
 
         return false;

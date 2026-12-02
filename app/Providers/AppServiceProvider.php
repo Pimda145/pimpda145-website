@@ -3,14 +3,18 @@
 namespace App\Providers;
 
 use App\Models\Account;
+use App\Models\Achievement;
 use App\Models\Activity;
 use App\Models\Announcement;
 use App\Models\Branch;
+use App\Models\Certificate;
 use App\Models\GalleryAlbum;
+use App\Models\Journal;
 use App\Models\Material;
 use App\Models\Member;
 use App\Models\MemberEvaluation;
 use App\Models\TrainingSession;
+use App\Policies\AchievementPolicy;
 use App\Policies\BranchPolicy;
 use App\Policies\ContentPolicy;
 use App\Policies\MemberPolicy;
@@ -42,6 +46,9 @@ class AppServiceProvider extends ServiceProvider
         Gate::policy(Activity::class, ContentPolicy::class);
         Gate::policy(Announcement::class, ContentPolicy::class);
         Gate::policy(GalleryAlbum::class, ContentPolicy::class);
+        Gate::policy(Achievement::class, AchievementPolicy::class);
+        Gate::policy(Certificate::class, AchievementPolicy::class);
+        Gate::policy(Journal::class, AchievementPolicy::class);
 
         /**
          * Otorisasi berbasis permission teknis (API-CONTRACTS.md §2.2).
@@ -88,6 +95,16 @@ class AppServiceProvider extends ServiceProvider
                 $menu[] = ['type' => 'link', 'label' => 'Materi', 'route' => 'materials.index'];
             }
 
+            if ($permissions->has($account, 'achievement.submit.own') || $permissions->has($account, 'certificate.submit.own')) {
+                $menu[] = ['type' => 'header', 'label' => 'Prestasi & Sertifikat'];
+                $menu[] = ['type' => 'link', 'label' => 'Prestasi Saya', 'route' => 'achievements.index'];
+                $menu[] = ['type' => 'link', 'label' => 'Sertifikat Saya', 'route' => 'certificates.index'];
+            }
+
+            if ($permissions->has($account, 'journal.submit')) {
+                $menu[] = ['type' => 'link', 'label' => 'Jurnal / Penelitian', 'route' => 'journals.index'];
+            }
+
             if ($permissions->has($account, 'branch.view')) {
                 $menu[] = ['type' => 'header', 'label' => 'Cabang Latihan'];
                 $menu[] = ['type' => 'link', 'label' => 'Cabang', 'route' => 'branches.index'];
@@ -106,6 +123,7 @@ class AppServiceProvider extends ServiceProvider
                 $menu[] = ['type' => 'link', 'label' => 'Kegiatan', 'route' => 'admin.activities.index'];
                 $menu[] = ['type' => 'link', 'label' => 'Galeri', 'route' => 'admin.gallery.index'];
                 $menu[] = ['type' => 'link', 'label' => 'Pengumuman', 'route' => 'admin.announcements.index'];
+                $menu[] = ['type' => 'link', 'label' => 'Tinjauan Prestasi & Jurnal', 'route' => 'admin.achievements.index'];
             }
 
             $menu[] = ['type' => 'link', 'label' => 'Ganti Password', 'route' => 'password.change'];

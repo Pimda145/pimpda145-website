@@ -1,11 +1,14 @@
 <?php
 
+use App\Http\Controllers\ApiAchievementController;
 use App\Http\Controllers\ApiActivityController;
 use App\Http\Controllers\ApiAnnouncementController;
 use App\Http\Controllers\ApiAuthController;
 use App\Http\Controllers\ApiBranchController;
+use App\Http\Controllers\ApiCertificateController;
 use App\Http\Controllers\ApiFileController;
 use App\Http\Controllers\ApiGalleryController;
+use App\Http\Controllers\ApiJournalController;
 use App\Http\Controllers\ApiLevelController;
 use App\Http\Controllers\ApiMaterialController;
 use App\Http\Controllers\ApiMemberController;
@@ -211,4 +214,39 @@ Route::prefix('v1')->middleware(['auth', 'account.active'])->group(function (): 
         ->middleware('can:gallery.manage')
         ->name('api.gallery.albums.items.store');
     Route::delete('/gallery/items/{item}', [ApiGalleryController::class, 'destroyItem'])->name('api.gallery.items.destroy');
+
+    // Prestasi (H1–H8) — Tahap 07
+    Route::get('/achievements', [ApiAchievementController::class, 'index'])->name('api.achievements.index');
+    Route::get('/achievements/{achievement}', [ApiAchievementController::class, 'show'])->name('api.achievements.show');
+    Route::post('/achievements', [ApiAchievementController::class, 'store'])
+        ->middleware('can:achievement.submit.own')
+        ->name('api.achievements.store');
+    Route::patch('/achievements/{achievement}', [ApiAchievementController::class, 'update'])->name('api.achievements.update');
+    Route::post('/achievements/{achievement}/submit', [ApiAchievementController::class, 'submit'])->name('api.achievements.submit');
+    Route::post('/achievements/{achievement}/review', [ApiAchievementController::class, 'review'])->name('api.achievements.review');
+    Route::post('/achievements/{achievement}/files', [ApiAchievementController::class, 'attachFile'])->name('api.achievements.files.store');
+    Route::delete('/achievements/{achievement}/files/{file}', [ApiAchievementController::class, 'deleteFile'])->name('api.achievements.files.destroy');
+
+    // Sertifikat (H9–H15) — Tahap 07
+    Route::get('/certificates', [ApiCertificateController::class, 'index'])->name('api.certificates.index');
+    Route::get('/certificates/{certificate}', [ApiCertificateController::class, 'show'])->name('api.certificates.show');
+    Route::post('/certificates', [ApiCertificateController::class, 'store'])
+        ->middleware('can:certificate.submit.own')
+        ->name('api.certificates.store');
+    Route::patch('/certificates/{certificate}', [ApiCertificateController::class, 'update'])->name('api.certificates.update');
+    Route::post('/certificates/{certificate}/verify', [ApiCertificateController::class, 'verify'])->name('api.certificates.verify');
+    Route::post('/certificates/issue', [ApiCertificateController::class, 'issue'])
+        ->middleware('can:certificate.issue')
+        ->name('api.certificates.issue');
+    Route::post('/certificates/{certificate}/revoke', [ApiCertificateController::class, 'revoke'])->name('api.certificates.revoke');
+
+    // Jurnal/penelitian (H16–H21) — Tahap 07
+    Route::get('/journals', [ApiJournalController::class, 'index'])->name('api.journals.index');
+    Route::get('/journals/{journal}', [ApiJournalController::class, 'show'])->name('api.journals.show');
+    Route::post('/journals', [ApiJournalController::class, 'store'])
+        ->middleware('can:journal.submit')
+        ->name('api.journals.store');
+    Route::patch('/journals/{journal}', [ApiJournalController::class, 'update'])->name('api.journals.update');
+    Route::post('/journals/{journal}/submit', [ApiJournalController::class, 'submit'])->name('api.journals.submit');
+    Route::post('/journals/{journal}/review', [ApiJournalController::class, 'review'])->name('api.journals.review');
 });
