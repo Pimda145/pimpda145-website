@@ -34,12 +34,14 @@ class DashboardTest extends TestCase
         $response->assertSee($siswa->member->full_name);
         $response->assertSee('Siswa Satu');
         $response->assertSee('Melati 1 (cokelat)');
-        // State kosong yang jujur — modul UKT belum ada, bukan data karangan.
+        // State kosong yang jujur — belum ada hasil UKT, bukan data karangan.
         // Prestasi/sertifikat/jurnal sudah ada sejak Tahap 07: dashboard
         // menampilkan ringkasan nyata (0 disetujui dari 0 diajukan), bukan
-        // lagi teks "modul prestasi belum tersedia".
-        $response->assertSee('Belum ada data');
-        $response->assertSee('modul UKT');
+        // lagi teks "modul prestasi belum tersedia". UKT sejak Tahap 08:
+        // dashboard menampilkan ringkasan UKT nyata, bukan lagi teks
+        // "modul UKT belum tersedia".
+        $response->assertSee('Belum ada hasil UKT yang diterbitkan');
+        $response->assertSee('Lihat UKT');
         $response->assertSee('0 disetujui dari 0 diajukan');
         $response->assertSee('Lihat prestasi');
         // Menu anggota: tidak ada menu Admin.

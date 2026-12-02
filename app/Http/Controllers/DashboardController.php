@@ -8,6 +8,7 @@ use App\Models\Account;
 use App\Services\AchievementService;
 use App\Services\MemberService;
 use App\Services\PermissionService;
+use App\Services\UktService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\View\View;
@@ -27,6 +28,7 @@ class DashboardController extends Controller
         private readonly MemberService $members,
         private readonly PermissionService $permissions,
         private readonly AchievementService $achievements,
+        private readonly UktService $ukt,
     ) {}
 
     public function index(): View|RedirectResponse
@@ -44,6 +46,7 @@ class DashboardController extends Controller
             'member' => $member,
             'rankHistoryCount' => $member->rankHistories()->count(),
             'achievementSummary' => $this->achievements->memberSummary($member),
+            'uktSummary' => $this->ukt->memberSummary($member),
         ]);
     }
 
@@ -62,6 +65,7 @@ class DashboardController extends Controller
             'pendingActivation' => $byStatus[Account::STATUS_PENDING_ACTIVATION] ?? 0,
             'recentActivity' => $this->members->recentActivity(10),
             'reviewQueues' => $this->achievements->reviewQueues(),
+            'uktQueues' => $this->ukt->adminQueues(),
         ]);
     }
 }

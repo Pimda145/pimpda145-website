@@ -36,9 +36,9 @@
         <h2>Status Saya</h2>
         <dl class="kv">
             <dt>UKT terakhir</dt>
-            <dd><span class="muted">Belum ada data — modul UKT (Tahap 08) belum tersedia.</span></dd>
+            <dd>@if($uktSummary['latest_result']) Hasil diterbitkan {{ $uktSummary['latest_result']->published_at?->format('d-m-Y') ?? '—' }} &middot; <a href="{{ route('ukt.index') }}">Lihat UKT</a> @else Belum ada hasil UKT yang diterbitkan &middot; <a href="{{ route('ukt.index') }}">Lihat UKT</a> @endif</dd>
             <dt>Pembayaran terakhir</dt>
-            <dd><span class="muted">Belum ada data — modul pembayaran (Tahap 08) belum tersedia.</span></dd>
+            <dd>@if($uktSummary['pending_payments'] > 0) {{ $uktSummary['pending_payments'] }} pembayaran menunggu verifikasi &middot; <a href="{{ route('ukt.index') }}">Lihat UKT</a> @else Tidak ada pembayaran menunggu verifikasi @endif</dd>
             <dt>Prestasi</dt>
             <dd>{{ $achievementSummary['achievements_approved'] }} disetujui dari {{ $achievementSummary['achievements_total'] }} diajukan
                 @if($achievementSummary['achievements_pending'] > 0)

@@ -22,6 +22,7 @@ class RankHistory extends Model
         'member_id',
         'from_level_id',
         'to_level_id',
+        'ukt_event_id',
         'approval_reference',
         'effective_at',
         'approved_by_account_id',

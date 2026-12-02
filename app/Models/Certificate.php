@@ -57,6 +57,8 @@ class Certificate extends Model
         'issue_date',
         'certificate_number',
         'file_asset_id',
+        'ukt_event_id',
+        'ukt_result_id',
         'verification_status',
         'verification_token',
         'verified_by',

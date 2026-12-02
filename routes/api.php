@@ -6,14 +6,20 @@ use App\Http\Controllers\ApiAnnouncementController;
 use App\Http\Controllers\ApiAuthController;
 use App\Http\Controllers\ApiBranchController;
 use App\Http\Controllers\ApiCertificateController;
+use App\Http\Controllers\ApiExamController;
 use App\Http\Controllers\ApiFileController;
 use App\Http\Controllers\ApiGalleryController;
 use App\Http\Controllers\ApiJournalController;
 use App\Http\Controllers\ApiLevelController;
 use App\Http\Controllers\ApiMaterialController;
 use App\Http\Controllers\ApiMemberController;
+use App\Http\Controllers\ApiPaymentController;
 use App\Http\Controllers\ApiPermissionController;
 use App\Http\Controllers\ApiPublicController;
+use App\Http\Controllers\ApiQuestionBankController;
+use App\Http\Controllers\ApiUktEventController;
+use App\Http\Controllers\ApiUktRegistrationController;
+use App\Http\Controllers\ApiUktResultController;
 use Illuminate\Support\Facades\Route;
 
 /*
@@ -249,4 +255,119 @@ Route::prefix('v1')->middleware(['auth', 'account.active'])->group(function (): 
     Route::patch('/journals/{journal}', [ApiJournalController::class, 'update'])->name('api.journals.update');
     Route::post('/journals/{journal}/submit', [ApiJournalController::class, 'submit'])->name('api.journals.submit');
     Route::post('/journals/{journal}/review', [ApiJournalController::class, 'review'])->name('api.journals.review');
+
+    // UKT — Tahap 08 (API-CONTRACTS §8.1–§8.6, U1–U41 + R5)
+    // Event (U1–U7)
+    Route::get('/ukt-events', [ApiUktEventController::class, 'index'])->name('api.ukt-events.index');
+    Route::post('/ukt-events', [ApiUktEventController::class, 'store'])
+        ->middleware('can:ukt.create')
+        ->name('api.ukt-events.store');
+    Route::get('/ukt-events/{event}', [ApiUktEventController::class, 'show'])->name('api.ukt-events.show');
+    Route::patch('/ukt-events/{event}', [ApiUktEventController::class, 'update'])
+        ->middleware('can:ukt.create')
+        ->name('api.ukt-events.update');
+    Route::post('/ukt-events/{event}/publish', [ApiUktEventController::class, 'publish'])
+        ->middleware('can:ukt.publish')
+        ->name('api.ukt-events.publish');
+    Route::post('/ukt-events/{event}/close-registration', [ApiUktEventController::class, 'closeRegistration'])
+        ->middleware('can:ukt.publish')
+        ->name('api.ukt-events.close-registration');
+    Route::post('/ukt-events/{event}/archive', [ApiUktEventController::class, 'archive'])
+        ->middleware('can:ukt.create')
+        ->name('api.ukt-events.archive');
+    Route::get('/ukt-events/{event}/assignments', [ApiUktEventController::class, 'assignments'])->name('api.ukt-events.assignments.index');
+    Route::post('/ukt-events/{event}/assignments', [ApiUktEventController::class, 'assign'])
+        ->middleware('can:ukt.create')
+        ->name('api.ukt-events.assignments.store');
+    Route::delete('/ukt-events/{event}/assignments/{account}', [ApiUktEventController::class, 'unassign'])
+        ->middleware('can:ukt.create')
+        ->name('api.ukt-events.assignments.destroy');
+    Route::get('/ukt-events/{event}/report', [ApiUktEventController::class, 'report'])->name('api.ukt-events.report');
+
+    // Pendaftaran (U8–U11)
+    Route::get('/ukt-events/{event}/registrations', [ApiUktRegistrationController::class, 'index'])->name('api.ukt-events.registrations.index');
+    Route::post('/ukt-events/{event}/registrations', [ApiUktRegistrationController::class, 'store'])
+        ->middleware('can:ukt.register')
+        ->name('api.ukt-events.registrations.store');
+    Route::get('/ukt-events/{event}/registrations/{registration}', [ApiUktRegistrationController::class, 'show'])->name('api.ukt-events.registrations.show');
+    Route::post('/ukt-events/{event}/registrations/{registration}/cancel', [ApiUktRegistrationController::class, 'cancel'])->name('api.ukt-events.registrations.cancel');
+
+    // Pembayaran manual (U12–U15)
+    Route::get('/ukt-events/{event}/registrations/{registration}/payments', [ApiPaymentController::class, 'index'])->name('api.ukt-events.registrations.payments.index');
+    Route::post('/ukt-events/{event}/registrations/{registration}/payments', [ApiPaymentController::class, 'store'])
+        ->middleware('throttle:10,1')
+        ->name('api.ukt-events.registrations.payments.store');
+    Route::post('/payments/{payment}/verify', [ApiPaymentController::class, 'verify'])
+        ->middleware('can:payment.verify')
+        ->name('api.payments.verify');
+    Route::post('/payments/{payment}/reject', [ApiPaymentController::class, 'reject'])
+        ->middleware('can:payment.verify')
+        ->name('api.payments.reject');
+
+    // Bank soal & soal (U16–U24)
+    Route::get('/question-banks', [ApiQuestionBankController::class, 'index'])
+        ->middleware('can:ukt.create')
+        ->name('api.question-banks.index');
+    Route::post('/question-banks', [ApiQuestionBankController::class, 'store'])
+        ->middleware('can:ukt.create')
+        ->name('api.question-banks.store');
+    Route::get('/question-banks/{bank}', [ApiQuestionBankController::class, 'show'])
+        ->middleware('can:ukt.create')
+        ->name('api.question-banks.show');
+    Route::patch('/question-banks/{bank}', [ApiQuestionBankController::class, 'update'])
+        ->middleware('can:ukt.create')
+        ->name('api.question-banks.update');
+    Route::delete('/question-banks/{bank}', [ApiQuestionBankController::class, 'destroy'])
+        ->middleware('can:ukt.create')
+        ->name('api.question-banks.destroy');
+    Route::get('/question-banks/{bank}/questions', [ApiQuestionBankController::class, 'questions'])
+        ->middleware('can:ukt.create')
+        ->name('api.question-banks.questions.index');
+    Route::post('/question-banks/{bank}/questions', [ApiQuestionBankController::class, 'storeQuestion'])
+        ->middleware('can:ukt.create')
+        ->name('api.question-banks.questions.store');
+    Route::patch('/question-banks/{bank}/questions/{question}', [ApiQuestionBankController::class, 'updateQuestion'])
+        ->middleware('can:ukt.create')
+        ->name('api.question-banks.questions.update');
+    Route::delete('/question-banks/{bank}/questions/{question}', [ApiQuestionBankController::class, 'destroyQuestion'])
+        ->middleware('can:ukt.create')
+        ->name('api.question-banks.questions.destroy');
+
+    // Sesi & attempt ujian teori (U25–U32)
+    Route::get('/ukt-events/{event}/exam-sessions', [ApiExamController::class, 'sessions'])->name('api.ukt-events.exam-sessions.index');
+    Route::post('/ukt-events/{event}/exam-sessions', [ApiExamController::class, 'storeSession'])
+        ->middleware('can:ukt.create')
+        ->name('api.ukt-events.exam-sessions.store');
+    Route::get('/ukt-events/{event}/exam-sessions/{session}', [ApiExamController::class, 'showSession'])->name('api.ukt-events.exam-sessions.show');
+    Route::patch('/ukt-events/{event}/exam-sessions/{session}', [ApiExamController::class, 'updateSession'])
+        ->middleware('can:ukt.create')
+        ->name('api.ukt-events.exam-sessions.update');
+    Route::post('/exam-sessions/{session}/start', [ApiExamController::class, 'start'])->name('api.exam-sessions.start');
+    Route::get('/exam-attempts/{attempt}', [ApiExamController::class, 'showAttempt'])->name('api.exam-attempts.show');
+    Route::patch('/exam-attempts/{attempt}/answers', [ApiExamController::class, 'saveAnswers'])->name('api.exam-attempts.answers.update');
+    Route::post('/exam-attempts/{attempt}/submit', [ApiExamController::class, 'submit'])->name('api.exam-attempts.submit');
+    Route::post('/exam-attempts/{attempt}/essay-scores', [ApiExamController::class, 'scoreEssays'])
+        ->middleware('can:ukt.score.essay')
+        ->name('api.exam-attempts.essay-scores.store');
+
+    // Nilai praktik & hasil (U33–U40 + U41 susun hasil)
+    Route::get('/ukt-events/{event}/practical-assessments', [ApiUktResultController::class, 'practicalIndex'])->name('api.ukt-events.practical-assessments.index');
+    Route::post('/ukt-events/{event}/practical-assessments', [ApiUktResultController::class, 'storePractical'])
+        ->middleware('can:ukt.score.practical')
+        ->name('api.ukt-events.practical-assessments.store');
+    Route::patch('/practical-assessments/{assessment}', [ApiUktResultController::class, 'updatePractical'])->name('api.practical-assessments.update');
+    Route::get('/ukt-events/{event}/results', [ApiUktResultController::class, 'index'])->name('api.ukt-events.results.index');
+    Route::get('/ukt-events/{event}/results/{result}', [ApiUktResultController::class, 'show'])->name('api.ukt-events.results.show');
+    Route::post('/ukt-events/{event}/registrations/{registration}/results/compile', [ApiUktResultController::class, 'compile'])
+        ->middleware('can:ukt.review')
+        ->name('api.ukt-events.results.compile');
+    Route::post('/ukt-events/{event}/results/{result}/review', [ApiUktResultController::class, 'review'])
+        ->middleware('can:ukt.review')
+        ->name('api.ukt-events.results.review');
+    Route::post('/ukt-events/{event}/results/{result}/approve', [ApiUktResultController::class, 'approve'])
+        ->middleware('can:ukt.approve')
+        ->name('api.ukt-events.results.approve');
+    Route::post('/ukt-events/{event}/results/{result}/correct', [ApiUktResultController::class, 'correct'])
+        ->middleware('can:ukt.correct')
+        ->name('api.ukt-events.results.correct');
 });

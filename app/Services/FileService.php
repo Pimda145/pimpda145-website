@@ -10,6 +10,7 @@ use App\Models\Certificate;
 use App\Models\FileAsset;
 use App\Models\Journal;
 use App\Models\MaterialAttachment;
+use App\Models\Payment;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
@@ -170,6 +171,18 @@ class FileService
             }
 
             return $journal->review_status === Journal::STATUS_APPROVED;
+        }
+
+        // Bukti pembayaran UKT: pemilik pendaftaran atau petugas
+        // verifikasi pembayaran (Tahap 08).
+        $payment = Payment::query()
+            ->with('registration')
+            ->where('proof_file_asset_id', $asset->id)
+            ->first();
+
+        if ($payment !== null && $payment->registration !== null) {
+            return (int) $payment->registration->member->account_id === (int) $account->id
+                || $permissions->has($account, 'payment.verify');
         }
 
         return false;

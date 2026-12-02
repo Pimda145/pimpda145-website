@@ -8,16 +8,24 @@ use App\Models\Activity;
 use App\Models\Announcement;
 use App\Models\Branch;
 use App\Models\Certificate;
+use App\Models\ExamAttempt;
+use App\Models\ExamSession;
 use App\Models\GalleryAlbum;
 use App\Models\Journal;
 use App\Models\Material;
 use App\Models\Member;
 use App\Models\MemberEvaluation;
+use App\Models\Payment;
+use App\Models\PracticalAssessment;
 use App\Models\TrainingSession;
+use App\Models\UktEvent;
+use App\Models\UktRegistration;
+use App\Models\UktResult;
 use App\Policies\AchievementPolicy;
 use App\Policies\BranchPolicy;
 use App\Policies\ContentPolicy;
 use App\Policies\MemberPolicy;
+use App\Policies\UktPolicy;
 use App\Services\PermissionService;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\View;
@@ -49,6 +57,13 @@ class AppServiceProvider extends ServiceProvider
         Gate::policy(Achievement::class, AchievementPolicy::class);
         Gate::policy(Certificate::class, AchievementPolicy::class);
         Gate::policy(Journal::class, AchievementPolicy::class);
+        Gate::policy(UktEvent::class, UktPolicy::class);
+        Gate::policy(UktRegistration::class, UktPolicy::class);
+        Gate::policy(Payment::class, UktPolicy::class);
+        Gate::policy(ExamSession::class, UktPolicy::class);
+        Gate::policy(ExamAttempt::class, UktPolicy::class);
+        Gate::policy(PracticalAssessment::class, UktPolicy::class);
+        Gate::policy(UktResult::class, UktPolicy::class);
 
         /**
          * Otorisasi berbasis permission teknis (API-CONTRACTS.md §2.2).
@@ -105,6 +120,11 @@ class AppServiceProvider extends ServiceProvider
                 $menu[] = ['type' => 'link', 'label' => 'Jurnal / Penelitian', 'route' => 'journals.index'];
             }
 
+            if ($permissions->has($account, 'ukt.register')) {
+                $menu[] = ['type' => 'header', 'label' => 'UKT'];
+                $menu[] = ['type' => 'link', 'label' => 'UKT Saya', 'route' => 'ukt.index'];
+            }
+
             if ($permissions->has($account, 'branch.view')) {
                 $menu[] = ['type' => 'header', 'label' => 'Cabang Latihan'];
                 $menu[] = ['type' => 'link', 'label' => 'Cabang', 'route' => 'branches.index'];
@@ -124,6 +144,7 @@ class AppServiceProvider extends ServiceProvider
                 $menu[] = ['type' => 'link', 'label' => 'Galeri', 'route' => 'admin.gallery.index'];
                 $menu[] = ['type' => 'link', 'label' => 'Pengumuman', 'route' => 'admin.announcements.index'];
                 $menu[] = ['type' => 'link', 'label' => 'Tinjauan Prestasi & Jurnal', 'route' => 'admin.achievements.index'];
+                $menu[] = ['type' => 'link', 'label' => 'UKT', 'route' => 'admin.ukt.index'];
             }
 
             $menu[] = ['type' => 'link', 'label' => 'Ganti Password', 'route' => 'password.change'];

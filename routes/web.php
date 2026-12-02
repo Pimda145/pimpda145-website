@@ -7,6 +7,7 @@ use App\Http\Controllers\Admin\BranchController as AdminBranchController;
 use App\Http\Controllers\Admin\ContentController as AdminContentController;
 use App\Http\Controllers\Admin\LevelController;
 use App\Http\Controllers\Admin\MemberController as AdminMemberController;
+use App\Http\Controllers\Admin\UktController as AdminUktController;
 use App\Http\Controllers\AnnouncementController;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\BranchController;
@@ -17,6 +18,7 @@ use App\Http\Controllers\JournalController;
 use App\Http\Controllers\MaterialController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\PublicController;
+use App\Http\Controllers\UktController;
 use Illuminate\Support\Facades\Route;
 
 /*
@@ -109,6 +111,17 @@ Route::middleware(['auth', 'account.active'])->group(function (): void {
     Route::patch('/jurnal/{journal}', [JournalController::class, 'update'])->name('journals.update');
     Route::post('/jurnal/{journal}/ajukan', [JournalController::class, 'submit'])->name('journals.submit');
 
+    // UKT — portal anggota (Tahap 08).
+    Route::get('/ukt', [UktController::class, 'index'])->name('ukt.index');
+    Route::get('/ukt/{event}', [UktController::class, 'show'])->name('ukt.show');
+    Route::post('/ukt/{event}/daftar', [UktController::class, 'register'])->name('ukt.register');
+    Route::post('/ukt/{event}/pendaftaran/{registration}/batal', [UktController::class, 'cancel'])->name('ukt.registrations.cancel');
+    Route::post('/ukt/{event}/pendaftaran/{registration}/bayar', [UktController::class, 'pay'])->name('ukt.registrations.pay');
+    Route::get('/ukt/{event}/hasil', [UktController::class, 'result'])->name('ukt.result');
+    Route::get('/ukt/ujian/{session}', [UktController::class, 'exam'])->name('ukt.exam');
+    Route::post('/ukt/ujian/{attempt}/jawaban', [UktController::class, 'saveAnswers'])->name('ukt.exam.answers');
+    Route::post('/ukt/ujian/{attempt}/kirim', [UktController::class, 'submitExam'])->name('ukt.exam.submit');
+
     // Panel Admin — memerlukan `admin.access` (diperiksa backend).
     Route::prefix('admin')->middleware('can:admin.access')->group(function (): void {
         Route::get('/', [DashboardController::class, 'admin'])->name('admin.dashboard');
@@ -198,5 +211,27 @@ Route::middleware(['auth', 'account.active'])->group(function (): void {
         Route::post('/tinjauan/sertifikat/{certificate}/cabut', [AdminAchievementController::class, 'revokeCertificate'])->name('admin.certificates.revoke');
         Route::get('/tinjauan/jurnal/{journal}', [AdminAchievementController::class, 'showJournal'])->name('admin.journals.show');
         Route::post('/tinjauan/jurnal/{journal}/tinjau', [AdminAchievementController::class, 'reviewJournal'])->name('admin.journals.review');
+
+        // UKT (Tahap 08).
+        Route::get('/ukt', [AdminUktController::class, 'index'])->name('admin.ukt.index');
+        Route::get('/ukt/baru', [AdminUktController::class, 'create'])->name('admin.ukt.create');
+        Route::post('/ukt', [AdminUktController::class, 'store'])->name('admin.ukt.store');
+        Route::get('/ukt/{event}', [AdminUktController::class, 'show'])->name('admin.ukt.show');
+        Route::post('/ukt/{event}/terbit', [AdminUktController::class, 'publish'])->name('admin.ukt.publish');
+        Route::post('/ukt/{event}/tutup-pendaftaran', [AdminUktController::class, 'closeRegistration'])->name('admin.ukt.close-registration');
+        Route::post('/ukt/{event}/arsip', [AdminUktController::class, 'archive'])->name('admin.ukt.archive');
+        Route::post('/ukt/{event}/penugasan', [AdminUktController::class, 'assign'])->name('admin.ukt.assignments.store');
+        Route::post('/ukt/{event}/pembayaran/{payment}/verifikasi', [AdminUktController::class, 'verifyPayment'])->name('admin.ukt.payments.verify');
+        Route::post('/ukt/{event}/pembayaran/{payment}/tolak', [AdminUktController::class, 'rejectPayment'])->name('admin.ukt.payments.reject');
+        Route::post('/ukt/{event}/sesi', [AdminUktController::class, 'storeSession'])->name('admin.ukt.sessions.store');
+        Route::post('/ukt/{event}/pendaftaran/{registration}/susun-hasil', [AdminUktController::class, 'compileResult'])->name('admin.ukt.results.compile');
+        Route::post('/ukt/{event}/hasil/{result}/tinjau', [AdminUktController::class, 'reviewResult'])->name('admin.ukt.results.review');
+        Route::post('/ukt/{event}/hasil/{result}/sahkan', [AdminUktController::class, 'approveResult'])->name('admin.ukt.results.approve');
+        Route::post('/ukt/{event}/praktik', [AdminUktController::class, 'storePractical'])->name('admin.ukt.practical.store');
+        Route::post('/ukt/ujian/{attempt}/esai', [AdminUktController::class, 'scoreEssays'])->name('admin.ukt.exam.essay-scores');
+        Route::get('/ukt-bank-soal', [AdminUktController::class, 'banks'])->name('admin.ukt.banks.index');
+        Route::post('/ukt-bank-soal', [AdminUktController::class, 'storeBank'])->name('admin.ukt.banks.store');
+        Route::get('/ukt-bank-soal/{bank}', [AdminUktController::class, 'showBank'])->name('admin.ukt.banks.show');
+        Route::post('/ukt-bank-soal/{bank}/soal', [AdminUktController::class, 'storeQuestion'])->name('admin.ukt.banks.questions.store');
     });
 });

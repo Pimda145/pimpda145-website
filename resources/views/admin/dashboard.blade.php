@@ -57,8 +57,9 @@
             <li>Verifikasi sertifikat: <strong>{{ $reviewQueues['certificates_pending'] }}</strong> menunggu verifikasi.</li>
             <li>Tinjauan jurnal: <strong>{{ $reviewQueues['journals_submitted'] }}</strong> diajukan.</li>
             <li><a href="{{ route('admin.achievements.index') }}">Buka antrean tinjauan</a></li>
-            <li>Verifikasi pembayaran: <span class="muted">belum ada data — modul pembayaran (Tahap 08) belum tersedia.</span></li>
-            <li>Review UKT: <span class="muted">belum ada data — modul UKT (Tahap 08) belum tersedia.</span></li>
+            <li>Verifikasi pembayaran: <strong>{{ $uktQueues['payments_pending_verification'] }}</strong> menunggu verifikasi.</li>
+            <li>Review UKT: <strong>{{ $uktQueues['results_in_review'] }}</strong> menunggu review, <strong>{{ $uktQueues['results_ready_for_approval'] }}</strong> siap disahkan.</li>
+            <li><a href="{{ route('admin.ukt.index') }}">Buka kelola UKT</a></li>
             <li>Akun menunggu aktivasi: <strong>{{ $pendingActivation }}</strong> akun.</li>
         </ul>
     </div>
