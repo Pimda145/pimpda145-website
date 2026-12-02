@@ -78,7 +78,6 @@ class AppServiceProvider extends ServiceProvider
             $permissions = app(PermissionService::class);
             $member = $account->member()->with('level')->first();
             $level = $member?->level;
-            $group = $level?->group_name;
 
             $menu = [];
 
