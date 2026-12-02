@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Database\Eloquent\Relations\HasOneThrough;
 use Illuminate\Database\Eloquent\SoftDeletes;
@@ -85,6 +86,11 @@ class Account extends Authenticatable
     public function member(): HasOne
     {
         return $this->hasOne(Member::class, 'account_id');
+    }
+
+    public function accountPermissions(): HasMany
+    {
+        return $this->hasMany(AccountPermission::class, 'account_id');
     }
 
     public function level(): HasOneThrough

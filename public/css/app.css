@@ -111,14 +111,16 @@ a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible
 .form-narrow { max-width: var(--content-max-width-form); }
 .field { margin-bottom: var(--space-4); }
 .field label { display: block; font-weight: 600; margin-bottom: var(--space-1); }
-.field input {
+.field input, .field select, .field textarea {
     width: 100%;
     min-height: 44px;
     padding: var(--space-2) var(--space-3);
     border: 1px solid var(--color-border);
     border-radius: var(--radius-sm);
     font: inherit;
+    background: var(--color-surface);
 }
+.field textarea { min-height: 88px; resize: vertical; }
 .field .hint { color: var(--color-muted); font-size: 0.85rem; margin-top: var(--space-1); }
 .field .error { color: var(--color-danger); font-size: 0.9rem; margin-top: var(--space-1); }
 
@@ -159,6 +161,36 @@ a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible
 .kv { display: grid; grid-template-columns: 180px 1fr; gap: var(--space-2) var(--space-4); }
 .kv dt { font-weight: 600; }
 .kv dd { margin: 0; }
+
+/* Tahap 05 — tabel Admin, kartu statistik, sidebar. */
+.table { width: 100%; border-collapse: collapse; margin-bottom: var(--space-4); }
+.table th, .table td { text-align: left; padding: var(--space-2) var(--space-3); border-bottom: 1px solid var(--color-border); vertical-align: top; }
+.table th { background: var(--color-surface-muted); }
+.table tr:last-child td { border-bottom: none; }
+
+.stats-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: var(--space-4); margin-bottom: var(--space-4); }
+.stat-card { background: var(--color-surface); border: 1px solid var(--color-border); border-radius: var(--radius-md); box-shadow: var(--shadow-sm); padding: var(--space-4); text-align: center; }
+.stat-number { font-size: 2rem; font-weight: 700; }
+.stat-label { color: var(--color-muted); }
+
+.sidebar-identity { padding: var(--space-3); margin-bottom: var(--space-3); background: var(--color-surface-muted); border-radius: var(--radius-sm); }
+.sidebar-identity strong, .sidebar-identity span { display: block; }
+.sidebar-identity span { color: var(--color-muted); font-size: 0.85rem; }
+.sidebar-section { font-weight: 700; font-size: 0.85rem; text-transform: uppercase; letter-spacing: 0.04em; color: var(--color-muted); padding: var(--space-3) var(--space-3) var(--space-1); }
+.sidebar-note { font-size: 0.85rem; padding: 0 var(--space-3); }
+
+.pagination { display: flex; align-items: center; gap: var(--space-3); flex-wrap: wrap; }
+.pagination-info { color: var(--color-muted); font-size: 0.9rem; }
+.pagination .btn[aria-disabled="true"] { opacity: 0.5; cursor: default; }
+
+@media (max-width: 1023px) {
+    .stats-grid { grid-template-columns: repeat(2, 1fr); }
+    .kv { grid-template-columns: 140px 1fr; }
+}
+@media (max-width: 640px) {
+    .stats-grid { grid-template-columns: 1fr; }
+    .table { display: block; overflow-x: auto; }
+}
 
 /* Sidebar menjadi drawer di bawah breakpoint-lg (1024px) — D-015. */
 @media (max-width: 1023px) {

@@ -2,8 +2,8 @@
 
 Dokumen pelacak tahap. Perbarui hanya berdasarkan pekerjaan yang benar-benar dilakukan dan bukti yang tersedia.
 
-**Status global:** Menunggu Review  
-**Tahap aktif:** Tahap 04 — Fondasi Aplikasi, Database, Authentication, Authorization  
+**Status global:** Sedang Dikerjakan  
+**Tahap aktif:** Tahap 05 — Keanggotaan & Dashboard  
 **Versi roadmap:** 2.0  
 **Pemilik keputusan produk:** Pemilik proyek PIMPDA 145 Kabupaten Serang
 
@@ -15,8 +15,8 @@ Dokumen pelacak tahap. Perbarui hanya berdasarkan pekerjaan yang benar-benar dil
 | 01 | Kebutuhan produk & sitemap | Lulus | `docs/product/` (6 deliverable) + `docs/reports/PHASE-01-REPORT.md` | Ya (2026-12-02) |
 | 02 | Arsitektur, database & API | Lulus | `docs/architecture/` (6 deliverable) + `docs/reports/PHASE-02-REPORT.md` | Ya (2026-12-02) |
 | 03 | UI/UX & design system | Lulus | `docs/design/` (5 deliverable) + `docs/reports/PHASE-03-REPORT.md` | Ya (2026-12-02) |
-| 04 | Fondasi, auth & permission | Menunggu Review | `docs/setup/SETUP-LOCAL.md`, `docs/reports/PHASE-04-REPORT.md`; kode Laravel di `app/`, `database/`, `routes/`, `resources/`, `tests/` | Belum |
-| 05 | Keanggotaan & dashboard | Belum Dimulai | — | Belum |
+| 04 | Fondasi, auth & permission | Lulus | `docs/setup/SETUP-LOCAL.md`, `docs/reports/PHASE-04-REPORT.md`; kode Laravel di `app/`, `database/`, `routes/`, `resources/`, `tests/`; repo GitHub https://github.com/Pimda145/pimpda145-website (commit f0dbcf0046863dcfa311be2a4da2e13f7c5c7fae) | Ya (2026-12-02) |
+| 05 | Keanggotaan & dashboard | Menunggu Review | `docs/reports/PHASE-05-REPORT.md`; kode di `app/Services/MemberService.php`, `app/Http/Controllers/` (ApiMember, ApiLevel, Dashboard, Profile, Admin), `resources/views/` (dashboard Admin/anggota, admin/members, profile), `tests/Feature/` (MemberManagement, Profile, Dashboard) | Belum |
 | 06 | Cabang, pembinaan & konten | Belum Dimulai | — | Belum |
 | 07 | Prestasi, sertifikat & jurnal | Belum Dimulai | — | Belum |
 | 08 | UKT, pembayaran & ujian | Belum Dimulai | — | Belum |
@@ -49,6 +49,8 @@ Status yang diperbolehkan: `Belum Dimulai`, `Sedang Dikerjakan`, `Menunggu Revie
 | 2026-12-02 | 03 | Tahap 03 disetujui pemilik proyek → Lulus. | Persetujuan pemilik 2026-12-02 | — |
 | 2026-12-02 | 04 | Tahap 04 dimulai: breakpoint kanonik ditetapkan (lihat DESIGN-TOKENS.md §6.2 dan RESPONSIVE-MATRIX.md §1 — satu set: batas band 640/1024/1440, titik penyesuaian intra-band 768/1280, token baru `--breakpoint-2xl: 1440px`); fondasi Laravel sedang dikerjakan. | `docs/design/DESIGN-TOKENS.md`, `docs/design/RESPONSIVE-MATRIX.md` | — |
 | 2026-12-02 | 04 | Tahap 04 selesai dikerjakan; status Menunggu Review (menunggu persetujuan pemilik). Fondasi Laravel 13 + 15 migrasi inti + NBDTS concurrency-safe + login/reset password + permission backend + audit log + 40 tes. Environment dipasang ulang setelah restart VM (PHP 8.3.6, Composer 2.7.1, MySQL 8.0.46). 5 bug ditemukan & diperbaiki saat pengujian (lihat laporan). | `docs/setup/SETUP-LOCAL.md`, `docs/reports/PHASE-04-REPORT.md`; `app/`, `database/`, `routes/`, `resources/`, `tests/` | `php artisan test`: 40 lulus / 182 assertions (39 SQLite + 1 konkurensi MySQL 10 worker → NBDTS 1.145–10.145 unik berurutan). `migrate:fresh --seed` MySQL dev & test OK; `migrate:rollback` → `migrate` OK. Verifikasi live-server (curl): login, ganti password, dashboard 200, api/me 200, logout 419 tanpa token / 200 dengan token, file privat 403. |
+| 2026-12-02 | 04 | Tahap 04 disetujui pemilik proyek → Lulus; proyek di-push ke GitHub (repo private Pimda145/pimpda145-website, commit f0dbcf0046863dcfa311be2a4da2e13f7c5c7fae, 181 file). | https://github.com/Pimda145/pimpda145-website | — |
+| 2026-12-02 | 05 | Tahap 05 selesai dikerjakan; status Menunggu Review. Admin CRUD/pencarian anggota, profil dengan penguncian field backend, 15 klasifikasi + Melati placeholder, dashboard Admin/anggota + sidebar dinamis, riwayat level/audit. Tanpa migration baru; import massal deferred. | `docs/reports/PHASE-05-REPORT.md`; `app/Services/MemberService.php`, `app/Http/Controllers/`, `resources/views/`, `tests/Feature/` | `php artisan test`: 81 lulus / 374 assertions, 1 skipped (40 test Tahap 04 tetap hijau + 42 baru); uji konkurensi MySQL 1 lulus / 13 assertions; 53 rute terverifikasi; verifikasi live-server (curl): dashboard Admin/anggota, 403 untuk anggota di /admin, 422 untuk ubah NBDTS sendiri. |
 
 ## Cara memperbarui
 

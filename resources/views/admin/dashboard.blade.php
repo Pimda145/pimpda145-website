@@ -1,0 +1,91 @@
+@extends('layouts.app')
+
+@section('title', 'Dashboard Admin — PIMPDA 145')
+
+@section('content')
+    <h1>Dashboard Admin</h1>
+
+    <div class="stats-grid">
+        <div class="stat-card">
+            <div class="stat-number">{{ $totalMembers }}</div>
+            <div class="stat-label">Total anggota</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-number">{{ $byStatus[\App\Models\Account::STATUS_ACTIVE] ?? 0 }}</div>
+            <div class="stat-label">Akun aktif</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-number">{{ $pendingActivation }}</div>
+            <div class="stat-label">Menunggu aktivasi</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-number">{{ $byStatus[\App\Models\Account::STATUS_SUSPENDED] ?? 0 }}</div>
+            <div class="stat-label">Akun ditangguhkan</div>
+        </div>
+    </div>
+
+    <div class="card">
+        <h2>Anggota per Klasifikasi</h2>
+        <table class="table">
+            <thead>
+                <tr>
+                    <th>Klasifikasi</th>
+                    <th>Melati</th>
+                    <th>Jumlah</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach($byLevel as $row)
+                    <tr>
+                        <td>{{ $row['level']->name }}</td>
+                        <td>{{ $row['level']->melatiLabel() }}</td>
+                        <td>{{ $row['total'] }}</td>
+                    </tr>
+                @endforeach
+            </tbody>
+        </table>
+        <p>
+            <a class="btn" href="{{ route('admin.members.index') }}">Kelola anggota</a>
+            <a class="btn" href="{{ route('admin.levels.index') }}">Tingkatan &amp; Hak Akses</a>
+        </p>
+    </div>
+
+    <div class="card">
+        <h2>Antrean Kerja</h2>
+        <ul>
+            <li>Verifikasi prestasi: <span class="muted">belum ada data — modul prestasi (Tahap 07) belum tersedia.</span></li>
+            <li>Verifikasi sertifikat: <span class="muted">belum ada data — modul sertifikat (Tahap 07) belum tersedia.</span></li>
+            <li>Verifikasi pembayaran: <span class="muted">belum ada data — modul pembayaran (Tahap 08) belum tersedia.</span></li>
+            <li>Review UKT: <span class="muted">belum ada data — modul UKT (Tahap 08) belum tersedia.</span></li>
+            <li>Akun menunggu aktivasi: <strong>{{ $pendingActivation }}</strong> akun.</li>
+        </ul>
+    </div>
+
+    <div class="card">
+        <h2>Aktivitas Terbaru</h2>
+        @if($recentActivity->isEmpty())
+            <p class="muted">Belum ada aktivitas tercatat.</p>
+        @else
+            <table class="table">
+                <thead>
+                    <tr>
+                        <th>Waktu</th>
+                        <th>Aktor</th>
+                        <th>Tindakan</th>
+                        <th>Entitas</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach($recentActivity as $log)
+                        <tr>
+                            <td>{{ $log->created_at?->format('d-m-Y H:i') ?? '—' }}</td>
+                            <td>{{ $log->actor?->member?->full_name ?? $log->actor?->nbdts ?? 'Sistem' }}</td>
+                            <td>{{ $log->action }}</td>
+                            <td>{{ $log->entity_type }} #{{ $log->entity_id }}</td>
+                        </tr>
+                    @endforeach
+                </tbody>
+            </table>
+        @endif
+    </div>
+@endsection

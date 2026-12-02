@@ -3,29 +3,62 @@
 @section('title', 'Dashboard — PIMPDA 145')
 
 @section('content')
+    <h1>Dashboard</h1>
+
     <div class="card">
-        <h1>Dashboard</h1>
-        @php($account = auth()->user())
-        @php($member = $account->member)
+        <h2>Identitas Saya</h2>
         <dl class="kv">
             <dt>NBDTS</dt>
             <dd><strong>{{ $account->nbdts }}</strong></dd>
             <dt>Nama</dt>
-            <dd>{{ $member?->full_name ?? '—' }}</dd>
+            <dd>{{ $member->full_name }}</dd>
             <dt>Klasifikasi</dt>
-            <dd>{{ $member?->level?->name ?? '—' }}</dd>
+            <dd>{{ $member->level?->name ?? '—' }}</dd>
             <dt>Melati</dt>
             <dd>
-                @if($member?->level?->melati_count)
-                    Melati {{ $member->level->melati_count }}
-                    <span class="muted">[PLACEHOLDER] Lambang Melati menunggu referensi resmi (U-002).</span>
-                @else
-                    Tanpa Melati
+                {{ $member->level?->melatiLabel() ?? '—' }}
+                @if($member->level?->group_name === 'pendekar')
+                    <span class="muted">[PLACEHOLDER] Lambang/warna Melati Pendekar menunggu referensi resmi (U-002).</span>
                 @endif
             </dd>
             <dt>Status akun</dt>
             <dd><span class="badge">{{ $account->account_status }}</span></dd>
+            <dt>Status keanggotaan</dt>
+            <dd><span class="badge">{{ $member->membership_status }}</span></dd>
+            <dt>Bergabung</dt>
+            <dd>{{ $member->joined_at?->format('d-m-Y') ?? '—' }}</dd>
+            <dt>Riwayat tingkatan</dt>
+            <dd>{{ $rankHistoryCount }} perubahan tercatat &middot; <a href="{{ route('profile.show') }}">Lihat profil</a></dd>
         </dl>
-        <p class="muted">Dashboard per klasifikasi (materi, kegiatan, UKT, dan lainnya) menyusul Tahap 05+.</p>
+    </div>
+
+    <div class="card">
+        <h2>Status Saya</h2>
+        <dl class="kv">
+            <dt>UKT terakhir</dt>
+            <dd><span class="muted">Belum ada data — modul UKT (Tahap 08) belum tersedia.</span></dd>
+            <dt>Pembayaran terakhir</dt>
+            <dd><span class="muted">Belum ada data — modul pembayaran (Tahap 08) belum tersedia.</span></dd>
+            <dt>Prestasi</dt>
+            <dd><span class="muted">Belum ada data — modul prestasi (Tahap 07) belum tersedia.</span></dd>
+        </dl>
+    </div>
+
+    <div class="card">
+        <h2>Kegiatan Mendatang</h2>
+        <p class="muted">Belum ada data — modul kegiatan (Tahap 06) belum tersedia.</p>
+    </div>
+
+    <div class="card">
+        <h2>Materi Terbaru</h2>
+        <p class="muted">Belum ada data — modul materi (Tahap 06) belum tersedia.</p>
+    </div>
+
+    <div class="card">
+        <h2>Aksi Cepat</h2>
+        <p>
+            <a class="btn" href="{{ route('profile.show') }}">Profil Saya</a>
+            <a class="btn" href="{{ route('password.change') }}">Ganti Password</a>
+        </p>
     </div>
 @endsection

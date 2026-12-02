@@ -25,11 +25,24 @@
     <div class="app-shell">
         @auth
             <aside class="app-sidebar" aria-label="Navigasi utama">
+                @if(! empty($sidebarIdentity))
+                    <div class="sidebar-identity">
+                        <strong>{{ $sidebarIdentity['full_name'] }}</strong>
+                        <span>{{ $sidebarIdentity['nbdts'] }}</span>
+                        <span>{{ $sidebarIdentity['level_name'] }} &middot; {{ $sidebarIdentity['melati_label'] }}</span>
+                    </div>
+                @endif
                 <nav>
-                    <a href="{{ route('dashboard') }}" @if(request()->routeIs('dashboard')) aria-current="page" @endif>Dashboard</a>
-                    <a href="{{ route('password.change') }}">Ganti Password</a>
+                    @foreach(($sidebarMenu ?? []) as $item)
+                        @if($item['type'] === 'header')
+                            <div class="sidebar-section">{{ $item['label'] }}</div>
+                        @elseif($item['type'] === 'note')
+                            <p class="muted sidebar-note">{{ $item['label'] }}</p>
+                        @else
+                            <a href="{{ route($item['route']) }}" @if(request()->routeIs($item['route']) || request()->routeIs($item['route'].'.*')) aria-current="page" @endif>{{ $item['label'] }}</a>
+                        @endif
+                    @endforeach
                 </nav>
-                <p class="muted" style="font-size:0.85rem;">Menu modul (anggota, cabang, UKT, dan lainnya) menyusul Tahap 05+.</p>
             </aside>
         @endauth
         <main class="app-main">

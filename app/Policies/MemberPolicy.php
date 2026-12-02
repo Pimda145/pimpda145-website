@@ -20,6 +20,11 @@ class MemberPolicy
         private readonly PermissionService $permissions,
     ) {}
 
+    public function viewAny(Account $account): bool
+    {
+        return $this->permissions->has($account, 'member.view');
+    }
+
     public function view(Account $account, Member $member): bool
     {
         if ($this->permissions->has($account, 'member.view')) {
@@ -55,6 +60,17 @@ class MemberPolicy
     public function suspend(Account $account): bool
     {
         return $this->permissions->has($account, 'member.suspend');
+    }
+
+    /** Aktivasi kembali memakai permission yang sama dengan suspend (M6). */
+    public function activate(Account $account): bool
+    {
+        return $this->permissions->has($account, 'member.suspend');
+    }
+
+    public function duplicateCheck(Account $account): bool
+    {
+        return $this->permissions->has($account, 'member.create');
     }
 
     public function resetPassword(Account $account, ?Member $member = null): bool
