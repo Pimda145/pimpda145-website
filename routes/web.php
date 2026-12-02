@@ -1,21 +1,34 @@
 <?php
 
+use App\Http\Controllers\ActivityController;
+use App\Http\Controllers\Admin\BranchController as AdminBranchController;
+use App\Http\Controllers\Admin\ContentController as AdminContentController;
 use App\Http\Controllers\Admin\LevelController;
 use App\Http\Controllers\Admin\MemberController as AdminMemberController;
+use App\Http\Controllers\AnnouncementController;
 use App\Http\Controllers\AuthController;
+use App\Http\Controllers\BranchController;
 use App\Http\Controllers\DashboardController;
+use App\Http\Controllers\GalleryController;
+use App\Http\Controllers\MaterialController;
 use App\Http\Controllers\ProfileController;
+use App\Http\Controllers\PublicController;
 use Illuminate\Support\Facades\Route;
 
 /*
- * Routes web — Tahap 04 (fondasi) + Tahap 05 (keanggotaan & dashboard).
+ * Routes web — Tahap 04 (fondasi) + Tahap 05 (keanggotaan & dashboard)
+ * + Tahap 06 (cabang, materi, kegiatan, galeri, pengumuman).
  * Publik: beranda + login/reset. Portal/Admin: dashboard, profil sendiri,
  * dan panel Admin (A-01 s.d. A-06) — semua memeriksa permission di backend.
  */
 
-Route::get('/', function () {
-    return view('home');
-})->name('home');
+Route::get('/', [PublicController::class, 'home'])->name('home');
+Route::get('/cabang', [PublicController::class, 'branches'])->name('public.branches');
+Route::get('/kegiatan-publik', [PublicController::class, 'activities'])->name('public.activities');
+Route::get('/kegiatan-publik/{activity:slug}', [PublicController::class, 'activity'])->name('public.activities.show');
+Route::get('/galeri-publik', [PublicController::class, 'gallery'])->name('public.gallery');
+Route::get('/galeri-publik/{album:slug}', [PublicController::class, 'album'])->name('public.gallery.show');
+Route::get('/pengumuman-publik', [PublicController::class, 'announcements'])->name('public.announcements');
 
 Route::middleware('guest')->group(function (): void {
     Route::get('/login', [AuthController::class, 'showLogin'])->name('login');
@@ -48,6 +61,24 @@ Route::middleware(['auth', 'account.active'])->group(function (): void {
     Route::get('/profil-saya/edit', [ProfileController::class, 'edit'])->name('profile.edit');
     Route::patch('/profil-saya', [ProfileController::class, 'update'])->name('profile.update');
 
+    // Portal anggota — Cabang, Materi, Kegiatan, Galeri, Pengumuman (Tahap 06).
+    Route::get('/cabang-latihan', [BranchController::class, 'index'])->name('branches.index');
+    Route::get('/cabang-latihan/{branch}', [BranchController::class, 'show'])->name('branches.show');
+
+    Route::get('/materi', [MaterialController::class, 'index'])->name('materials.index');
+    Route::get('/materi/{material:slug}', [MaterialController::class, 'show'])->name('materials.show');
+
+    Route::get('/kegiatan', [ActivityController::class, 'index'])->name('activities.index');
+    Route::get('/kegiatan/{activity:slug}', [ActivityController::class, 'show'])->name('activities.show');
+    Route::post('/kegiatan/{activity}/daftar', [ActivityController::class, 'register'])->name('activities.register');
+    Route::post('/kegiatan/{activity}/batal', [ActivityController::class, 'cancel'])->name('activities.cancel');
+
+    Route::get('/galeri', [GalleryController::class, 'index'])->name('gallery.index');
+    Route::get('/galeri/{album:slug}', [GalleryController::class, 'show'])->name('gallery.show');
+
+    Route::get('/pengumuman', [AnnouncementController::class, 'index'])->name('announcements.index');
+    Route::get('/pengumuman/{announcement}', [AnnouncementController::class, 'show'])->name('announcements.show');
+
     // Panel Admin — memerlukan `admin.access` (diperiksa backend).
     Route::prefix('admin')->middleware('can:admin.access')->group(function (): void {
         Route::get('/', [DashboardController::class, 'admin'])->name('admin.dashboard');
@@ -68,5 +99,62 @@ Route::middleware(['auth', 'account.active'])->group(function (): void {
         Route::get('/tingkatan', [LevelController::class, 'index'])->name('admin.levels.index');
         Route::get('/tingkatan/{level}', [LevelController::class, 'show'])->name('admin.levels.show');
         Route::get('/anggota/{member}/izin', [LevelController::class, 'memberPermissions'])->name('admin.members.permissions');
+
+        // Cabang latihan & pembinaan (Tahap 06).
+        Route::get('/cabang', [AdminBranchController::class, 'index'])->name('admin.branches.index');
+        Route::get('/cabang/baru', [AdminBranchController::class, 'create'])->name('admin.branches.create');
+        Route::post('/cabang', [AdminBranchController::class, 'store'])->name('admin.branches.store');
+        Route::get('/cabang/{branch}', [AdminBranchController::class, 'show'])->name('admin.branches.show');
+        Route::get('/cabang/{branch}/edit', [AdminBranchController::class, 'edit'])->name('admin.branches.edit');
+        Route::patch('/cabang/{branch}', [AdminBranchController::class, 'update'])->name('admin.branches.update');
+        Route::post('/cabang/{branch}/arsip', [AdminBranchController::class, 'archive'])->name('admin.branches.archive');
+        Route::post('/cabang/{branch}/roster', [AdminBranchController::class, 'addToRoster'])->name('admin.branches.roster.store');
+        Route::post('/cabang/{branch}/roster/{membership}/pindah', [AdminBranchController::class, 'moveMember'])->name('admin.branches.roster.move');
+        Route::post('/cabang/{branch}/roster/{membership}/hapus', [AdminBranchController::class, 'removeFromRoster'])->name('admin.branches.roster.remove');
+        Route::post('/cabang/{branch}/sesi', [AdminBranchController::class, 'storeSession'])->name('admin.branches.sessions.store');
+        Route::post('/cabang/{branch}/sesi/{session}/batal', [AdminBranchController::class, 'cancelSession'])->name('admin.branches.sessions.cancel');
+        Route::post('/cabang/{branch}/sesi/{session}/absensi', [AdminBranchController::class, 'recordAttendance'])->name('admin.branches.sessions.attendance.store');
+        Route::post('/cabang/{branch}/evaluasi', [AdminBranchController::class, 'storeEvaluation'])->name('admin.branches.evaluations.store');
+
+        // Materi (Tahap 06).
+        Route::get('/materi', [AdminContentController::class, 'materials'])->name('admin.materials.index');
+        Route::get('/materi/baru', [AdminContentController::class, 'createMaterial'])->name('admin.materials.create');
+        Route::post('/materi', [AdminContentController::class, 'storeMaterial'])->name('admin.materials.store');
+        Route::get('/materi/{material}', [AdminContentController::class, 'showMaterial'])->name('admin.materials.show');
+        Route::get('/materi/{material}/edit', [AdminContentController::class, 'editMaterial'])->name('admin.materials.edit');
+        Route::patch('/materi/{material}', [AdminContentController::class, 'updateMaterial'])->name('admin.materials.update');
+        Route::post('/materi/{material}/terbit', [AdminContentController::class, 'publishMaterial'])->name('admin.materials.publish');
+        Route::post('/materi/{material}/arsip', [AdminContentController::class, 'archiveMaterial'])->name('admin.materials.archive');
+        Route::post('/materi/{material}/lampiran', [AdminContentController::class, 'attachMaterialFile'])->name('admin.materials.attachments.store');
+        Route::post('/materi/kategori', [AdminContentController::class, 'storeMaterialCategory'])->name('admin.materials.categories.store');
+
+        // Kegiatan (Tahap 06).
+        Route::get('/kegiatan', [AdminContentController::class, 'activities'])->name('admin.activities.index');
+        Route::get('/kegiatan/baru', [AdminContentController::class, 'createActivity'])->name('admin.activities.create');
+        Route::post('/kegiatan', [AdminContentController::class, 'storeActivity'])->name('admin.activities.store');
+        Route::get('/kegiatan/{activity}', [AdminContentController::class, 'showActivity'])->name('admin.activities.show');
+        Route::get('/kegiatan/{activity}/edit', [AdminContentController::class, 'editActivity'])->name('admin.activities.edit');
+        Route::patch('/kegiatan/{activity}', [AdminContentController::class, 'updateActivity'])->name('admin.activities.update');
+        Route::post('/kegiatan/{activity}/terbit', [AdminContentController::class, 'publishActivity'])->name('admin.activities.publish');
+        Route::post('/kegiatan/{activity}/arsip', [AdminContentController::class, 'archiveActivity'])->name('admin.activities.archive');
+        Route::post('/kegiatan/{activity}/absensi', [AdminContentController::class, 'recordActivityAttendance'])->name('admin.activities.attendance.store');
+        Route::post('/kegiatan/kategori', [AdminContentController::class, 'storeActivityCategory'])->name('admin.activities.categories.store');
+
+        // Pengumuman (Tahap 06).
+        Route::get('/pengumuman', [AdminContentController::class, 'announcements'])->name('admin.announcements.index');
+        Route::get('/pengumuman/baru', [AdminContentController::class, 'createAnnouncement'])->name('admin.announcements.create');
+        Route::post('/pengumuman', [AdminContentController::class, 'storeAnnouncement'])->name('admin.announcements.store');
+        Route::get('/pengumuman/{announcement}/edit', [AdminContentController::class, 'editAnnouncement'])->name('admin.announcements.edit');
+        Route::patch('/pengumuman/{announcement}', [AdminContentController::class, 'updateAnnouncement'])->name('admin.announcements.update');
+        Route::post('/pengumuman/{announcement}/terbit', [AdminContentController::class, 'publishAnnouncement'])->name('admin.announcements.publish');
+
+        // Galeri (Tahap 06).
+        Route::get('/galeri', [AdminContentController::class, 'gallery'])->name('admin.gallery.index');
+        Route::get('/galeri/baru', [AdminContentController::class, 'createGalleryAlbum'])->name('admin.gallery.create');
+        Route::post('/galeri', [AdminContentController::class, 'storeGalleryAlbum'])->name('admin.gallery.store');
+        Route::get('/galeri/{album}', [AdminContentController::class, 'showGalleryAlbum'])->name('admin.gallery.show');
+        Route::post('/galeri/{album}/terbit', [AdminContentController::class, 'publishGalleryAlbum'])->name('admin.gallery.publish');
+        Route::post('/galeri/{album}/item', [AdminContentController::class, 'addGalleryItem'])->name('admin.gallery.items.store');
+        Route::delete('/galeri/item/{item}', [AdminContentController::class, 'deleteGalleryItem'])->name('admin.gallery.items.destroy');
     });
 });

@@ -3,7 +3,16 @@
 namespace App\Providers;
 
 use App\Models\Account;
+use App\Models\Activity;
+use App\Models\Announcement;
+use App\Models\Branch;
+use App\Models\GalleryAlbum;
+use App\Models\Material;
 use App\Models\Member;
+use App\Models\MemberEvaluation;
+use App\Models\TrainingSession;
+use App\Policies\BranchPolicy;
+use App\Policies\ContentPolicy;
 use App\Policies\MemberPolicy;
 use App\Services\PermissionService;
 use Illuminate\Support\Facades\Gate;
@@ -26,6 +35,13 @@ class AppServiceProvider extends ServiceProvider
     public function boot(): void
     {
         Gate::policy(Member::class, MemberPolicy::class);
+        Gate::policy(Branch::class, BranchPolicy::class);
+        Gate::policy(TrainingSession::class, BranchPolicy::class);
+        Gate::policy(MemberEvaluation::class, BranchPolicy::class);
+        Gate::policy(Material::class, ContentPolicy::class);
+        Gate::policy(Activity::class, ContentPolicy::class);
+        Gate::policy(Announcement::class, ContentPolicy::class);
+        Gate::policy(GalleryAlbum::class, ContentPolicy::class);
 
         /**
          * Otorisasi berbasis permission teknis (API-CONTRACTS.md §2.2).
@@ -69,13 +85,16 @@ class AppServiceProvider extends ServiceProvider
             $menu[] = ['type' => 'link', 'label' => 'Dashboard', 'route' => 'dashboard'];
             $menu[] = ['type' => 'link', 'label' => 'Profil Saya', 'route' => 'profile.show'];
 
-            // Modul anggota lain (materi, kegiatan, prestasi, UKT) adalah
-            // Tahap 06–09 — belum ada halaman yang bisa ditautkan. Untuk
-            // Kader/Pendekar, modul cabang (D-009) ditandai sebagai
-            // mendatang agar perbedaan klasifikasi terlihat jujur.
-            if (in_array($group, ['kader', 'pendekar'], true)) {
+            if ($permissions->has($account, 'material.view')) {
+                $menu[] = ['type' => 'link', 'label' => 'Materi', 'route' => 'materials.index'];
+            }
+
+            if ($permissions->has($account, 'branch.view')) {
                 $menu[] = ['type' => 'header', 'label' => 'Cabang Latihan'];
-                $menu[] = ['type' => 'note', 'label' => 'Modul cabang (Tahap 06) — belum tersedia.'];
+                $menu[] = ['type' => 'link', 'label' => 'Cabang', 'route' => 'branches.index'];
+                $menu[] = ['type' => 'link', 'label' => 'Kegiatan', 'route' => 'activities.index'];
+                $menu[] = ['type' => 'link', 'label' => 'Galeri', 'route' => 'gallery.index'];
+                $menu[] = ['type' => 'link', 'label' => 'Pengumuman', 'route' => 'announcements.index'];
             }
 
             if ($permissions->has($account, 'admin.access')) {
@@ -83,6 +102,11 @@ class AppServiceProvider extends ServiceProvider
                 $menu[] = ['type' => 'link', 'label' => 'Dashboard Admin', 'route' => 'admin.dashboard'];
                 $menu[] = ['type' => 'link', 'label' => 'Anggota', 'route' => 'admin.members.index'];
                 $menu[] = ['type' => 'link', 'label' => 'Tingkatan & Hak Akses', 'route' => 'admin.levels.index'];
+                $menu[] = ['type' => 'link', 'label' => 'Cabang', 'route' => 'admin.branches.index'];
+                $menu[] = ['type' => 'link', 'label' => 'Materi', 'route' => 'admin.materials.index'];
+                $menu[] = ['type' => 'link', 'label' => 'Kegiatan', 'route' => 'admin.activities.index'];
+                $menu[] = ['type' => 'link', 'label' => 'Galeri', 'route' => 'admin.gallery.index'];
+                $menu[] = ['type' => 'link', 'label' => 'Pengumuman', 'route' => 'admin.announcements.index'];
             }
 
             $menu[] = ['type' => 'link', 'label' => 'Ganti Password', 'route' => 'password.change'];

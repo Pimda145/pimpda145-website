@@ -1,17 +1,43 @@
 <?php
 
+use App\Http\Controllers\ApiActivityController;
+use App\Http\Controllers\ApiAnnouncementController;
 use App\Http\Controllers\ApiAuthController;
+use App\Http\Controllers\ApiBranchController;
+use App\Http\Controllers\ApiFileController;
+use App\Http\Controllers\ApiGalleryController;
 use App\Http\Controllers\ApiLevelController;
+use App\Http\Controllers\ApiMaterialController;
 use App\Http\Controllers\ApiMemberController;
 use App\Http\Controllers\ApiPermissionController;
+use App\Http\Controllers\ApiPublicController;
 use Illuminate\Support\Facades\Route;
 
 /*
  * API JSON internal `/api/v1` (API-CONTRACTS.md).
  * Memakai guard session web + CSRF yang sama dengan web (bukan token
- * bearer). Tidak ada API publik di rilis awal.
- * Envelope response: { success, data, meta, errors } (§3.1).
+ * bearer). Endpoint publik P1–P7 (Tahap 06) tidak memakai `auth`, hanya
+ * konten terbit dan tanpa data pribadi. Envelope response:
+ * { success, data, meta, errors } (§3.1).
  */
+
+// API publik (P1–P7) — Tahap 06; rate-limited, tanpa login.
+Route::prefix('v1/public')->middleware('throttle:60,1')->group(function (): void {
+    Route::get('/branches', [ApiPublicController::class, 'branches'])->name('api.public.branches');
+    Route::get('/activities', [ApiPublicController::class, 'activities'])->name('api.public.activities');
+    Route::get('/activities/{activity}', [ApiPublicController::class, 'activity'])->name('api.public.activities.show');
+    Route::get('/gallery/albums', [ApiPublicController::class, 'albums'])->name('api.public.gallery.albums');
+    Route::get('/gallery/albums/{album}', [ApiPublicController::class, 'album'])->name('api.public.gallery.albums.show');
+    Route::get('/announcements', [ApiPublicController::class, 'announcements'])->name('api.public.announcements');
+    Route::get('/statistics', [ApiPublicController::class, 'statistics'])->name('api.public.statistics');
+});
+
+// Unduhan file — TANPA middleware `auth`: aset publik boleh diunduh tamu,
+// aset privat tetap ditolak bila tidak login / tidak berhak (diperiksa di
+// ApiFileController via FileService::canDownload).
+Route::prefix('v1')->middleware('throttle:60,1')->group(function (): void {
+    Route::get('/files/{asset}', [ApiFileController::class, 'download'])->name('api.files.download');
+});
 
 Route::prefix('v1')->middleware(['auth', 'account.active'])->group(function (): void {
     // Auth (A1–A7)
@@ -65,4 +91,124 @@ Route::prefix('v1')->middleware(['auth', 'account.active'])->group(function (): 
     Route::delete('/members/{account}/permissions/overrides/{override}', [ApiPermissionController::class, 'destroyOverride'])
         ->middleware('can:permission.manage')
         ->name('api.members.permissions.overrides.destroy');
+
+    // Cabang & pembinaan (B1–B20) — Tahap 06
+    Route::get('/branches', [ApiBranchController::class, 'index'])
+        ->middleware('can:branch.view')
+        ->name('api.branches.index');
+    Route::post('/branches', [ApiBranchController::class, 'store'])
+        ->middleware('can:branch.create')
+        ->name('api.branches.store');
+    Route::get('/branches/{branch}', [ApiBranchController::class, 'show'])
+        ->middleware('can:branch.view')
+        ->name('api.branches.show');
+    Route::patch('/branches/{branch}', [ApiBranchController::class, 'update'])
+        ->middleware('can:branch.edit')
+        ->name('api.branches.update');
+    Route::post('/branches/{branch}/archive', [ApiBranchController::class, 'archive'])
+        ->middleware('can:branch.archive')
+        ->name('api.branches.archive');
+    Route::get('/branches/{branch}/roster', [ApiBranchController::class, 'roster'])->name('api.branches.roster');
+    Route::post('/branches/{branch}/roster', [ApiBranchController::class, 'addToRoster'])->name('api.branches.roster.store');
+    Route::post('/branches/{branch}/roster/{membership}/move', [ApiBranchController::class, 'moveMember'])->name('api.branches.roster.move');
+    Route::post('/branches/{branch}/roster/{membership}/remove', [ApiBranchController::class, 'removeFromRoster'])->name('api.branches.roster.remove');
+    Route::get('/branches/{branch}/roster-history', [ApiBranchController::class, 'rosterHistory'])->name('api.branches.roster-history');
+    Route::get('/branches/{branch}/sessions', [ApiBranchController::class, 'sessions'])
+        ->middleware('can:branch.view')
+        ->name('api.branches.sessions.index');
+    Route::post('/branches/{branch}/sessions', [ApiBranchController::class, 'storeSession'])->name('api.branches.sessions.store');
+    Route::patch('/branches/{branch}/sessions/{session}', [ApiBranchController::class, 'updateSession'])->name('api.branches.sessions.update');
+    Route::post('/branches/{branch}/sessions/{session}/cancel', [ApiBranchController::class, 'cancelSession'])->name('api.branches.sessions.cancel');
+    Route::post('/branches/{branch}/sessions/{session}/attendance', [ApiBranchController::class, 'recordAttendance'])->name('api.branches.sessions.attendance.store');
+    Route::patch('/attendance/{record}', [ApiBranchController::class, 'updateAttendance'])->name('api.attendance.update');
+    Route::get('/branches/{branch}/evaluations', [ApiBranchController::class, 'evaluations'])
+        ->name('api.branches.evaluations.index');
+    Route::post('/branches/{branch}/evaluations', [ApiBranchController::class, 'storeEvaluation'])->name('api.branches.evaluations.store');
+    Route::patch('/evaluations/{evaluation}', [ApiBranchController::class, 'updateEvaluation'])->name('api.evaluations.update');
+    Route::get('/branches/{branch}/report', [ApiBranchController::class, 'report'])
+        ->middleware('can:branch.report.view')
+        ->name('api.branches.report');
+
+    // Materi (C1–C12) — Tahap 06
+    Route::get('/materials', [ApiMaterialController::class, 'index'])
+        ->middleware('can:material.view')
+        ->name('api.materials.index');
+    Route::get('/materials/categories', [ApiMaterialController::class, 'categories'])
+        ->middleware('can:material.view')
+        ->name('api.materials.categories.index');
+    Route::post('/materials/categories', [ApiMaterialController::class, 'storeCategory'])
+        ->middleware('can:content.create')
+        ->name('api.materials.categories.store');
+    Route::patch('/materials/categories/{category}', [ApiMaterialController::class, 'updateCategory'])
+        ->middleware('can:content.create')
+        ->name('api.materials.categories.update');
+    Route::delete('/materials/categories/{category}', [ApiMaterialController::class, 'destroyCategory'])
+        ->middleware('can:content.create')
+        ->name('api.materials.categories.destroy');
+    Route::get('/materials/{material}', [ApiMaterialController::class, 'show'])->name('api.materials.show');
+    Route::post('/materials', [ApiMaterialController::class, 'store'])
+        ->middleware('can:content.create')
+        ->name('api.materials.store');
+    Route::patch('/materials/{material}', [ApiMaterialController::class, 'update'])
+        ->middleware('can:content.create')
+        ->name('api.materials.update');
+    Route::post('/materials/{material}/publish', [ApiMaterialController::class, 'publish'])
+        ->middleware('can:content.publish')
+        ->name('api.materials.publish');
+    Route::post('/materials/{material}/archive', [ApiMaterialController::class, 'archive'])
+        ->middleware('can:content.create')
+        ->name('api.materials.archive');
+    Route::get('/materials/{material}/attachments', [ApiMaterialController::class, 'attachments'])->name('api.materials.attachments.index');
+    Route::post('/materials/{material}/attachments', [ApiMaterialController::class, 'attachFile'])
+        ->middleware('can:content.create')
+        ->name('api.materials.attachments.store');
+    Route::post('/materials/{material}/progress', [ApiMaterialController::class, 'markProgress'])
+        ->middleware('can:material.view')
+        ->name('api.materials.progress');
+
+    // Kegiatan (C13–C21) — Tahap 06
+    Route::get('/activities', [ApiActivityController::class, 'index'])->name('api.activities.index');
+    Route::get('/activities/categories', [ApiActivityController::class, 'categories'])->name('api.activities.categories.index');
+    Route::post('/activities/categories', [ApiActivityController::class, 'storeCategory'])->name('api.activities.categories.store');
+    Route::get('/activities/{activity}', [ApiActivityController::class, 'show'])->name('api.activities.show');
+    Route::post('/activities', [ApiActivityController::class, 'store'])
+        ->middleware('can:activity.manage')
+        ->name('api.activities.store');
+    Route::patch('/activities/{activity}', [ApiActivityController::class, 'update'])
+        ->middleware('can:activity.manage')
+        ->name('api.activities.update');
+    Route::post('/activities/{activity}/publish', [ApiActivityController::class, 'publish'])->name('api.activities.publish');
+    Route::post('/activities/{activity}/archive', [ApiActivityController::class, 'archive'])->name('api.activities.archive');
+    Route::get('/activities/{activity}/registrations', [ApiActivityController::class, 'registrations'])->name('api.activities.registrations.index');
+    Route::post('/activities/{activity}/register', [ApiActivityController::class, 'register'])->name('api.activities.register');
+    Route::post('/activities/{activity}/registrations/{registration}/cancel', [ApiActivityController::class, 'cancelRegistration'])->name('api.activities.registrations.cancel');
+    Route::post('/activities/{activity}/attendance', [ApiActivityController::class, 'recordAttendance'])->name('api.activities.attendance.store');
+
+    // Pengumuman (C22–C27) — Tahap 06
+    Route::get('/announcements', [ApiAnnouncementController::class, 'index'])->name('api.announcements.index');
+    Route::get('/announcements/{announcement}', [ApiAnnouncementController::class, 'show'])->name('api.announcements.show');
+    Route::post('/announcements', [ApiAnnouncementController::class, 'store'])
+        ->middleware('can:announcement.manage')
+        ->name('api.announcements.store');
+    Route::patch('/announcements/{announcement}', [ApiAnnouncementController::class, 'update'])
+        ->middleware('can:announcement.manage')
+        ->name('api.announcements.update');
+    Route::post('/announcements/{announcement}/publish', [ApiAnnouncementController::class, 'publish'])->name('api.announcements.publish');
+    Route::post('/announcements/{announcement}/archive', [ApiAnnouncementController::class, 'archive'])->name('api.announcements.archive');
+
+    // Galeri (C28–C35) — Tahap 06
+    Route::get('/gallery/albums', [ApiGalleryController::class, 'index'])->name('api.gallery.albums.index');
+    Route::get('/gallery/albums/{album}', [ApiGalleryController::class, 'show'])->name('api.gallery.albums.show');
+    Route::post('/gallery/albums', [ApiGalleryController::class, 'store'])
+        ->middleware('can:gallery.manage')
+        ->name('api.gallery.albums.store');
+    Route::patch('/gallery/albums/{album}', [ApiGalleryController::class, 'update'])
+        ->middleware('can:gallery.manage')
+        ->name('api.gallery.albums.update');
+    Route::post('/gallery/albums/{album}/publish', [ApiGalleryController::class, 'publish'])->name('api.gallery.albums.publish');
+    Route::get('/gallery/albums/{album}/items', [ApiGalleryController::class, 'items'])->name('api.gallery.albums.items.index');
+    Route::post('/gallery/albums/{album}/items', [ApiGalleryController::class, 'addItem'])
+        ->middleware('can:gallery.manage')
+        ->name('api.gallery.albums.items.store');
+    Route::delete('/gallery/items/{item}', [ApiGalleryController::class, 'destroyItem'])->name('api.gallery.items.destroy');
 });
