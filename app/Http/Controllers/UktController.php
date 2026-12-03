@@ -16,6 +16,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Str;
 use Illuminate\View\View;
+use Symfony\Component\HttpKernel\Exception\HttpException;
 
 /**
  * Portal anggota — UKT (Tahap 08).
@@ -124,10 +125,23 @@ class UktController extends Controller
             ->with('status', 'Bukti pembayaran dikirim dan menunggu verifikasi petugas. Unggah bukti bukan berarti lunas.');
     }
 
-    /** Halaman ujian teori online (mulai/resume attempt). */
-    public function exam(ExamSession $session): View
+    /**
+     * Halaman ujian teori online (mulai/resume attempt).
+     *
+     * Penolakan aturan bisnis dari startAttempt() (sesi belum dibuka,
+     * di luar jadwal, bank soal kosong, batas percobaan habis) adalah
+     * kejadian yang diharapkan — tampilkan sebagai pesan ramah di halaman
+     * event, bukan halaman exception. API tetap memakai abort() apa adanya.
+     */
+    public function exam(ExamSession $session): RedirectResponse|View
     {
-        $attempt = $this->ukt->startAttempt($session, auth()->user());
+        try {
+            $attempt = $this->ukt->startAttempt($session, auth()->user());
+        } catch (HttpException $e) {
+            return redirect()
+                ->route('ukt.show', $session->ukt_event_id)
+                ->withErrors(['exam' => $e->getMessage()]);
+        }
 
         return view('ukt.exam', [
             'session' => $session,
@@ -153,7 +167,16 @@ class UktController extends Controller
             $answers[] = array_merge(['question_id' => (int) $questionId], $answer);
         }
 
-        $this->ukt->saveAnswers($attempt, $request->user(), $answers);
+        try {
+            $this->ukt->saveAnswers($attempt, $request->user(), $answers);
+        } catch (HttpException $e) {
+            // Mis. attempt sudah diserahkan/ditutup atau waktu habis:
+            // kembali ke halaman ujian (yang meneruskan ke halaman event
+            // dengan pesan ramah bila attempt sudah tidak dapat dilanjutkan).
+            return redirect()
+                ->route('ukt.exam', $attempt->session)
+                ->withErrors(['exam' => $e->getMessage()]);
+        }
 
         return redirect()
             ->route('ukt.exam', $attempt->session)
@@ -170,7 +193,15 @@ class UktController extends Controller
             $request->session()->put('exam_submit_key_'.$attempt->id, $key);
         }
 
-        $this->ukt->submitAttempt($attempt, $request->user(), $key);
+        try {
+            $this->ukt->submitAttempt($attempt, $request->user(), $key);
+        } catch (HttpException $e) {
+            // Mis. kirim ganda setelah attempt diserahkan atau waktu habis:
+            // tampilkan sebagai pesan ramah di halaman event, bukan 409.
+            return redirect()
+                ->route('ukt.show', $attempt->session->ukt_event_id)
+                ->withErrors(['exam' => $e->getMessage()]);
+        }
 
         return redirect()
             ->route('ukt.show', $attempt->session->ukt_event_id)
