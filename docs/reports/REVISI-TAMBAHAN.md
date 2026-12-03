@@ -137,4 +137,8 @@ Dijalankan koordinator (verifikasi gabungan, SQLite, `php artisan test`, 2026-12
 
 Repo: https://github.com/Pimda145/pimpda145-website (branch `main`).
 
+- Commit: **`da1dbda114d3f11a520b3189ed16fa661d978ff7`** — "Revisi tambahan: bukti scan prestasi, materi PAMUKAT 2026, foto profil" (534 file, diverifikasi via `list_commits`; head sebelumnya 077afdad). Sync record kini 16 entri.
+- Upaya push pertama terputus karena service restart dan tidak menghasilkan commit (head tetap 077afdad, diverifikasi); percobaan ulang berhasil. Tidak ada force-push.
+- File `.env` dan `vendor/` tetap dikecualikan dari push (`.gitignore`); tidak ada secret yang di-commit.
+
 Catatan teknis push: pengiriman snapshot ke GitHub hanya menerima file UTF-8, sehingga 40 foto JPEG biner PAMUKAT tidak bisa ikut ter-push apa adanya. Foto-foto itu dikirim sebagai salinan base64 (`database/seeders/data/pamukat-2026/images/*.jpg.b64`, teks UTF-8) dan `PamukatMaterialSeeder` memakai JPEG bila ada, dan `.b64` bila tidak — bytes hasil decode diverifikasi dengan checksum sha256 yang sama. Jalur `.b64` ini sudah dibuktikan: 5 tes `PamukatMaterialSeederTest` lulus dengan hanya file `.b64` (tanpa JPEG). File JPEG asli tetap ada di VM ini; yang tidak ikut ter-push hanyalah duplikat binernya, bukan isinya.
