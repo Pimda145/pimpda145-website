@@ -1,7 +1,7 @@
 # Laporan Tahap 10 — QA, Keamanan, Aksesibilitas & UAT
 
 Tanggal: 2026-12-03
-Branch/commit: main — repo GitHub https://github.com/Pimda145/pimpda145-website, commit basis `439110e82c23cb93296d91863ffe476eb9cdc092` (Phase 09); perbaikan Tahap 10 di-push setelah laporan ini (lihat §3)
+Branch/commit: main — repo GitHub https://github.com/Pimda145/pimpda145-website, commit `429018b6355319945bc9bb5cc8e8356094e3620a` ("Phase 10: QA, security and UAT", 475 file); perbaikan Tahap 10 di-push (lihat §3)
 Status: Menunggu Review
 
 ## 1. Tujuan tahap
@@ -80,7 +80,7 @@ UAT dengan skenario yang disetujui pemilik proyek.
 | Penyelarasan token CSS | `public/css/app.css` | ADA | Nilai = DESIGN-TOKENS.md |
 | Hardening `.env.example` | `.env.example` | ADA | `APP_DEBUG=false`, `SESSION_SECURE_COOKIE` |
 | Panduan setup XAMPP | `docs/setup/SETUP-LOCAL.md` §10 | ADA | Varian laptop pemilik |
-| Push GitHub | https://github.com/Pimda145/pimpda145-website | DILAKUKAN SETELAH LAPORAN | Commit menyusul di §9 |
+| Push GitHub | https://github.com/Pimda145/pimpda145-website | ADA | Commit `429018b6355319945bc9bb5cc8e8356094e3620a` "Phase 10: QA, security and UAT", 475 file; remote head terverifikasi via `list_commits`; sync record 11 entri |
 
 ## 4. File yang berubah
 
