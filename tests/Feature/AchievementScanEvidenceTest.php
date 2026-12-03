@@ -191,6 +191,36 @@ class AchievementScanEvidenceTest extends TestCase
         $this->assertSame('pending_review', $achievement->refresh()->review_status);
     }
 
+    public function test_evidence_can_be_uploaded_together_with_create_form(): void
+    {
+        $siswa = Account::factory()->level('siswa_1')->create();
+        $bytes = $this->dullPhotoBytes();
+        $path = tempnam(sys_get_temp_dir(), 'pimpda145-foto-');
+        file_put_contents($path, $bytes);
+
+        // Web: formulir buat prestasi kini punya kolom unggah bukti.
+        $response = $this->actingAs($siswa)->post('/prestasi', [
+            'event_name' => 'Kejuaraan Buat Langsung',
+            'organizer' => 'Panitia Fiktif',
+            'event_date' => '2026-11-01',
+            'event_level' => 'Kota Serang',
+            'participation_type' => 'prestasi',
+            'result' => 'Juara 1',
+            'file' => new UploadedFile($path, 'ijazah.jpg', 'image/jpeg', null, true),
+        ]);
+        $response->assertRedirect();
+        @unlink($path);
+
+        $achievement = Achievement::query()->latest('id')->firstOrFail();
+        $this->assertSame('draft', $achievement->review_status);
+        $this->assertCount(1, $achievement->files);
+        $this->assertNotNull($achievement->files->first()->scanned_file_asset_id);
+
+        // Dengan bukti dari formulir, submit langsung lolos.
+        $this->actingAs($siswa)->postJson("/api/v1/achievements/{$achievement->id}/submit")->assertOk();
+        $this->assertSame('pending_review', $achievement->refresh()->review_status);
+    }
+
     // ------------------------------------------------------------------
     // 1b — Versi scan: warna, kejelasan, EXIF, rotasi, asli utuh
     // ------------------------------------------------------------------

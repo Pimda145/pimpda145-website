@@ -20,7 +20,7 @@ class AchievementRequest extends FormRequest
     {
         $required = $this->isMethod('patch') ? 'sometimes' : 'required';
 
-        return [
+        $rules = [
             'event_name' => [$required, 'string', 'max:255'],
             'organizer' => ['nullable', 'string', 'max:255'],
             'event_date' => ['nullable', 'date', 'before_or_equal:today'],
@@ -33,5 +33,17 @@ class AchievementRequest extends FormRequest
             'result' => ['nullable', 'string', 'max:255'],
             'description' => ['nullable', 'string', 'max:5000'],
         ];
+
+        // Bukti boleh dilampirkan langsung di formulir buat prestasi (POST saja).
+        // Tetap opsional saat membuat draft; wajib sebelum dikirim untuk ditinjau.
+        if ($this->isMethod('post')) {
+            $rules['file'] = [
+                'nullable', 'file',
+                'max:'.\App\Services\FileService::MAX_DOCUMENT_KB,
+                'mimes:'.implode(',', \App\Services\FileService::DOCUMENT_EXTENSIONS),
+            ];
+        }
+
+        return $rules;
     }
 }

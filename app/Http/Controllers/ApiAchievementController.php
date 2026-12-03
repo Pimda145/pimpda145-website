@@ -77,7 +77,17 @@ class ApiAchievementController extends Controller
     /** H2 — ajukan prestasi (status awal draft). */
     public function store(AchievementRequest $request): JsonResponse
     {
-        $achievement = $this->achievements->createAchievement($request->user(), $request->validated());
+        $validated = $request->validated();
+        $file = $validated['file'] ?? null;
+        unset($validated['file']);
+
+        $achievement = $this->achievements->createAchievement($request->user(), $validated);
+
+        if ($file !== null) {
+            $asset = $this->files->store($file, $request->user(), 'private', FileService::DOCUMENT_EXTENSIONS, 'achievements');
+            $this->achievements->attachAchievementFile($achievement, $asset, $request->user());
+            $achievement = $achievement->fresh();
+        }
 
         return response()->json([
             'success' => true,

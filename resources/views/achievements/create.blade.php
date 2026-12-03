@@ -5,7 +5,7 @@
 @section('content')
     <h1>Ajukan Prestasi</h1>
     <div class="card form-narrow">
-        <form method="POST" action="{{ route('achievements.store') }}">
+        <form method="POST" action="{{ route('achievements.store') }}" enctype="multipart/form-data">
             @csrf
             <div class="field">
                 <label for="event_name">Nama kejuaraan / event</label>
@@ -54,7 +54,12 @@
                 <label for="description">Deskripsi</label>
                 <textarea id="description" name="description">{{ old('description') }}</textarea>
             </div>
-            <p class="muted">Prestasi disimpan sebagai draft. Bukti wajib dilampirkan dari halaman detail sebelum prestasi dikirim untuk ditinjau Admin.</p>
+            <div class="field">
+                <label for="file">Bukti prestasi (foto ijazah/sertifikat atau dokumen, maks. 10 MB)</label>
+                <input type="file" id="file" name="file">
+                <p class="muted">Foto bukti ditampilkan sebagai versi scan berwarna. Bukti boleh ditambahkan di sini atau nanti dari halaman detail; prestasi tidak dapat dikirim untuk ditinjau sebelum ada minimal satu bukti.</p>
+            </div>
+            <p class="muted">Prestasi disimpan sebagai draft. Bukti wajib ada sebelum prestasi dikirim untuk ditinjau Admin.</p>
             <button class="btn btn-primary" type="submit">Simpan sebagai Draft</button>
             <a class="btn" href="{{ route('achievements.index') }}">Batal</a>
         </form>
