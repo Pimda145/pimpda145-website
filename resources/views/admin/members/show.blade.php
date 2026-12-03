@@ -70,27 +70,33 @@
 
     <div class="card">
         <h2>Aksi Status Akun</h2>
+        @if(in_array(\App\Models\Account::STATUS_SUSPENDED, $allowedStatusTransitions, true))
         <form method="POST" action="{{ route('admin.members.suspend', $member) }}" style="display:inline;">
             @csrf
             <input type="hidden" name="reason" value="Ditangguhkan oleh Admin dari halaman detail anggota.">
             <button class="btn" type="submit">Tangguhkan</button>
         </form>
+        @endif
+        @if(in_array(\App\Models\Account::STATUS_ACTIVE, $allowedStatusTransitions, true))
         <form method="POST" action="{{ route('admin.members.activate', $member) }}" style="display:inline;">
             @csrf
             <input type="hidden" name="reason" value="Diaktifkan kembali oleh Admin dari halaman detail anggota.">
             <button class="btn" type="submit">Aktifkan Kembali</button>
         </form>
+        @endif
+        @if(in_array(\App\Models\Account::STATUS_INACTIVE, $allowedStatusTransitions, true))
         <form method="POST" action="{{ route('admin.members.archive', $member) }}" style="display:inline;">
             @csrf
             <input type="hidden" name="reason" value="Diarsipkan oleh Admin dari halaman detail anggota.">
             <button class="btn" type="submit">Arsipkan</button>
         </form>
+        @endif
         <form method="POST" action="{{ route('admin.members.reset-password', $member) }}" style="display:inline;">
             @csrf
             <input type="hidden" name="reason" value="Password sementara diterbitkan oleh Admin dari halaman detail anggota.">
             <button class="btn" type="submit">Terbitkan Password Sementara</button>
         </form>
-        <p class="muted">Transisi yang tidak diizinkan (mis. arsip dari status ditangguhkan yang tidak memungkinkan) akan ditolak dengan pesan kesalahan. Semua aksi status diaudit.</p>
+        <p class="muted">Hanya aksi yang diizinkan dari status akun saat ini yang ditampilkan. Semua aksi status diaudit.</p>
     </div>
 
     <div class="card">

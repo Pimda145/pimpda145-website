@@ -129,6 +129,12 @@ class MemberController extends Controller
             'effectivePermissions' => $member->account
                 ? $this->permissions->effectivePermissions($member->account)->all()
                 : [],
+            // Hanya transisi yang diizinkan dari status saat ini yang
+            // ditampilkan sebagai tombol aksi (sumber kebenaran yang sama
+            // dengan penegakan backend di AccountService::changeStatus).
+            'allowedStatusTransitions' => AccountService::allowedTransitions(
+                $member->account?->account_status ?? '',
+            ),
         ]);
     }
 

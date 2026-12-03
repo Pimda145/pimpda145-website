@@ -37,6 +37,25 @@ class AccountService
     }
 
     /**
+     * Transisi status yang diizinkan dari suatu status akun.
+     * Satu-satunya sumber kebenaran untuk peta transisi (USER-FLOWS.md
+     * §19.1): dipakai penegakan backend di changeStatus() maupun
+     * tampilan tombol aksi status di Admin, agar keduanya tidak meleset.
+     *
+     * @return list<string> Status tujuan yang diizinkan.
+     */
+    public static function allowedTransitions(string $fromStatus): array
+    {
+        return [
+            Account::STATUS_PENDING_ACTIVATION => [Account::STATUS_ACTIVE, Account::STATUS_INACTIVE],
+            Account::STATUS_ACTIVE => [Account::STATUS_SUSPENDED, Account::STATUS_INACTIVE, Account::STATUS_LOCKED],
+            Account::STATUS_SUSPENDED => [Account::STATUS_ACTIVE, Account::STATUS_INACTIVE],
+            Account::STATUS_LOCKED => [Account::STATUS_ACTIVE, Account::STATUS_INACTIVE],
+            Account::STATUS_INACTIVE => [Account::STATUS_ACTIVE],
+        ][$fromStatus] ?? [];
+    }
+
+    /**
      * Ubah status akun dalam satu transaksi + audit + invalidasi sesi.
      * Transisi yang diizinkan mengikuti USER-FLOWS.md §19.1.
      */
@@ -51,17 +70,11 @@ class AccountService
             throw new \InvalidArgumentException("Status akun tidak dikenal: {$newStatus}.");
         }
 
-        $allowed = [
-            Account::STATUS_PENDING_ACTIVATION => [Account::STATUS_ACTIVE, Account::STATUS_INACTIVE],
-            Account::STATUS_ACTIVE => [Account::STATUS_SUSPENDED, Account::STATUS_INACTIVE, Account::STATUS_LOCKED],
-            Account::STATUS_SUSPENDED => [Account::STATUS_ACTIVE, Account::STATUS_INACTIVE],
-            Account::STATUS_LOCKED => [Account::STATUS_ACTIVE, Account::STATUS_INACTIVE],
-            Account::STATUS_INACTIVE => [Account::STATUS_ACTIVE],
-        ];
+        $allowed = self::allowedTransitions($account->account_status);
 
         $from = $account->account_status;
 
-        if ($from !== $newStatus && ! in_array($newStatus, $allowed[$from] ?? [], true)) {
+        if ($from !== $newStatus && ! in_array($newStatus, $allowed, true)) {
             throw new \DomainException("Transisi status akun {$from} → {$newStatus} tidak diizinkan.");
         }
 
