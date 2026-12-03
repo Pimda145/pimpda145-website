@@ -3,6 +3,11 @@
 use App\Http\Controllers\AchievementController;
 use App\Http\Controllers\ActivityController;
 use App\Http\Controllers\Admin\AchievementController as AdminAchievementController;
+use App\Http\Controllers\Admin\AuditLogController as AdminAuditLogController;
+use App\Http\Controllers\Admin\BackupController as AdminBackupController;
+use App\Http\Controllers\Admin\QueueController as AdminQueueController;
+use App\Http\Controllers\Admin\ReportController as AdminReportController;
+use App\Http\Controllers\Admin\SettingController as AdminSettingController;
 use App\Http\Controllers\Admin\BranchController as AdminBranchController;
 use App\Http\Controllers\Admin\ContentController as AdminContentController;
 use App\Http\Controllers\Admin\LevelController;
@@ -16,6 +21,7 @@ use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\GalleryController;
 use App\Http\Controllers\JournalController;
 use App\Http\Controllers\MaterialController;
+use App\Http\Controllers\NotificationController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\PublicController;
 use App\Http\Controllers\UktController;
@@ -121,6 +127,11 @@ Route::middleware(['auth', 'account.active'])->group(function (): void {
     Route::get('/ukt/ujian/{session}', [UktController::class, 'exam'])->name('ukt.exam');
     Route::post('/ukt/ujian/{attempt}/jawaban', [UktController::class, 'saveAnswers'])->name('ukt.exam.answers');
     Route::post('/ukt/ujian/{attempt}/kirim', [UktController::class, 'submitExam'])->name('ukt.exam.submit');
+
+    // Notifikasi in-app (Tahap 09, F-16).
+    Route::get('/notifikasi', [NotificationController::class, 'index'])->name('notifications.index');
+    Route::post('/notifikasi/{notification}/baca', [NotificationController::class, 'read'])->name('notifications.read');
+    Route::post('/notifikasi/baca-semua', [NotificationController::class, 'readAll'])->name('notifications.read-all');
 
     // Panel Admin — memerlukan `admin.access` (diperiksa backend).
     Route::prefix('admin')->middleware('can:admin.access')->group(function (): void {
@@ -233,5 +244,23 @@ Route::middleware(['auth', 'account.active'])->group(function (): void {
         Route::post('/ukt-bank-soal', [AdminUktController::class, 'storeBank'])->name('admin.ukt.banks.store');
         Route::get('/ukt-bank-soal/{bank}', [AdminUktController::class, 'showBank'])->name('admin.ukt.banks.show');
         Route::post('/ukt-bank-soal/{bank}/soal', [AdminUktController::class, 'storeQuestion'])->name('admin.ukt.banks.questions.store');
+
+        // Laporan, antrean verifikasi, pengaturan, audit, backup (Tahap 09).
+        Route::get('/laporan', [AdminReportController::class, 'index'])->name('admin.reports.index');
+        Route::get('/laporan/anggota', [AdminReportController::class, 'members'])->name('admin.reports.members');
+        Route::get('/laporan/cabang', [AdminReportController::class, 'branches'])->name('admin.reports.branches');
+        Route::get('/laporan/prestasi', [AdminReportController::class, 'achievements'])->name('admin.reports.achievements');
+        Route::get('/laporan/sertifikat', [AdminReportController::class, 'certificates'])->name('admin.reports.certificates');
+        Route::get('/laporan/pembayaran', [AdminReportController::class, 'payments'])->name('admin.reports.payments');
+        Route::get('/laporan/ukt/{event}', [AdminReportController::class, 'ukt'])->name('admin.reports.ukt');
+        Route::get('/laporan/{type}/ekspor', [AdminReportController::class, 'export'])->name('admin.reports.export');
+        Route::get('/antrean', [AdminQueueController::class, 'index'])->name('admin.queues.index');
+        Route::get('/pengaturan', [AdminSettingController::class, 'index'])->name('admin.settings.index');
+        Route::post('/pengaturan', [AdminSettingController::class, 'update'])->name('admin.settings.update');
+        Route::get('/audit-log', [AdminAuditLogController::class, 'index'])->name('admin.audit-log.index');
+        Route::get('/backup', [AdminBackupController::class, 'index'])->name('admin.backups.index');
+        Route::post('/backup', [AdminBackupController::class, 'store'])->name('admin.backups.store');
+        Route::post('/backup/{backup}/verifikasi', [AdminBackupController::class, 'verify'])->name('admin.backups.verify');
+        Route::get('/backup/{backup}/unduh', [AdminBackupController::class, 'download'])->name('admin.backups.download');
     });
 });

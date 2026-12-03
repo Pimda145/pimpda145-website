@@ -8,6 +8,7 @@ use App\Models\Account;
 use App\Services\AchievementService;
 use App\Services\MemberService;
 use App\Services\PermissionService;
+use App\Services\ReportService;
 use App\Services\UktService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Support\Facades\Gate;
@@ -29,6 +30,7 @@ class DashboardController extends Controller
         private readonly PermissionService $permissions,
         private readonly AchievementService $achievements,
         private readonly UktService $ukt,
+        private readonly ReportService $reports,
     ) {}
 
     public function index(): View|RedirectResponse
@@ -66,6 +68,8 @@ class DashboardController extends Controller
             'recentActivity' => $this->members->recentActivity(10),
             'reviewQueues' => $this->achievements->reviewQueues(),
             'uktQueues' => $this->ukt->adminQueues(),
+            // Agregasi Tahap 09 — dari sumber data yang sama dengan modul asalnya.
+            'overview' => $this->reports->adminOverview(),
         ]);
     }
 }

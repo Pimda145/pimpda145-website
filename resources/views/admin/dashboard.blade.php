@@ -51,6 +51,40 @@
     </div>
 
     <div class="card">
+        <h2>Ringkasan Organisasi</h2>
+        <div class="stats-grid">
+            <div class="stat-card">
+                <div class="stat-number">{{ $overview['branches_active'] }} / {{ $overview['branches_total'] }}</div>
+                <div class="stat-label">Cabang aktif / total</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-number">{{ $overview['activities_published'] }} / {{ $overview['activities_total'] }}</div>
+                <div class="stat-label">Kegiatan terbit / total</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-number">{{ $overview['ukt_events_published'] }} / {{ $overview['ukt_events_total'] }}</div>
+                <div class="stat-label">Event UKT terbit / total</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-number">{{ $overview['ukt_registrations_total'] }}</div>
+                <div class="stat-label">Pendaftaran UKT</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-number">{{ $overview['achievements_approved'] }}</div>
+                <div class="stat-label">Prestasi disetujui</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-number">{{ $overview['certificates_verified'] }}</div>
+                <div class="stat-label">Sertifikat terverifikasi</div>
+            </div>
+        </div>
+        <p>
+            <a class="btn" href="{{ route('admin.reports.index') }}">Lihat laporan</a>
+            <a class="btn" href="{{ route('admin.queues.index') }}">Antrean verifikasi</a>
+        </p>
+    </div>
+
+    <div class="card">
         <h2>Antrean Kerja</h2>
         <ul>
             <li>Verifikasi prestasi: <strong>{{ $reviewQueues['achievements_pending'] }}</strong> menunggu tinjauan.</li>
@@ -60,6 +94,7 @@
             <li>Verifikasi pembayaran: <strong>{{ $uktQueues['payments_pending_verification'] }}</strong> menunggu verifikasi.</li>
             <li>Review UKT: <strong>{{ $uktQueues['results_in_review'] }}</strong> menunggu review, <strong>{{ $uktQueues['results_ready_for_approval'] }}</strong> siap disahkan.</li>
             <li><a href="{{ route('admin.ukt.index') }}">Buka kelola UKT</a></li>
+            <li><a href="{{ route('admin.queues.index') }}">Buka antrean verifikasi terpadu</a></li>
             <li>Akun menunggu aktivasi: <strong>{{ $pendingActivation }}</strong> akun.</li>
         </ul>
     </div>

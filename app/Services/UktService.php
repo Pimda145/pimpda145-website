@@ -14,6 +14,7 @@ use App\Models\ExamSession;
 use App\Models\FileAsset;
 use App\Models\Member;
 use App\Models\MemberLevel;
+use App\Models\Notification;
 use App\Models\Payment;
 use App\Models\PracticalAssessment;
 use App\Models\Question;
@@ -51,6 +52,7 @@ class UktService
     public function __construct(
         private readonly AuditService $audit,
         private readonly PermissionService $permissions,
+        private readonly NotificationService $notifications,
     ) {}
 
     private function memberOf(Account $account): Member
@@ -601,7 +603,7 @@ class UktService
             abort(400, 'Pembayaran ini sudah diputuskan.');
         }
 
-        return DB::transaction(function () use ($payment, $reviewer, $verifiedReference, $registration): Payment {
+        $payment = DB::transaction(function () use ($payment, $reviewer, $verifiedReference, $registration): Payment {
             $payment->update([
                 'payment_status' => Payment::STATUS_VERIFIED,
                 'reviewed_by' => $reviewer->id,
@@ -619,6 +621,24 @@ class UktService
 
             return $payment->refresh();
         });
+
+        // Notifikasi in-app ke pembayar (Tahap 09, F-16).
+        $this->notifications->sendFromTemplate(
+            'payment_status',
+            (int) $registration->member->account_id,
+            Notification::TYPE_PAYMENT_STATUS,
+            [
+                'nama' => $registration->member->full_name,
+                'judul' => 'Pembayaran UKT — '.$registration->event->title,
+                'detail' => 'Pembayaran Anda terverifikasi; pendaftaran dikonfirmasi.',
+            ],
+            'Pembayaran terverifikasi: '.$registration->event->title,
+            null,
+            'payments',
+            $payment->id,
+        );
+
+        return $payment;
     }
 
     public function rejectPayment(Payment $payment, Account $reviewer, string $reason): Payment
@@ -647,6 +667,21 @@ class UktService
         ]);
 
         $this->audit->log($reviewer, 'ukt.payment.reject', 'payments', $payment->id, ['payment_status' => 'pending_verification'], ['payment_status' => 'rejected'], $reason);
+
+        $this->notifications->sendFromTemplate(
+            'payment_status',
+            (int) $registration->member->account_id,
+            Notification::TYPE_PAYMENT_STATUS,
+            [
+                'nama' => $registration->member->full_name,
+                'judul' => 'Pembayaran UKT — '.$registration->event->title,
+                'detail' => 'Pembayaran Anda ditolak. '.$reason,
+            ],
+            'Pembayaran ditolak: '.$registration->event->title,
+            null,
+            'payments',
+            $payment->id,
+        );
 
         return $payment->refresh();
     }
@@ -907,6 +942,23 @@ class UktService
             'question_bank_id' => $session->question_bank_id,
             'duration_minutes' => $session->duration_minutes,
         ]);
+
+        // Notifikasi jadwal ujian ke peserta terkonfirmasi (Tahap 09).
+        $recipientIds = UktRegistration::query()
+            ->where('ukt_event_id', $event->id)
+            ->where('registration_status', UktRegistration::STATUS_CONFIRMED)
+            ->with('member')
+            ->get()
+            ->map(fn (UktRegistration $r): int => (int) $r->member->account_id)
+            ->all();
+        $this->notifications->sendMany(
+            $recipientIds,
+            Notification::TYPE_EXAM_SCHEDULE,
+            'Jadwal ujian UKT: '.$event->title,
+            'Sesi ujian "'.($session->title ?? 'Ujian teori').'" dijadwalkan '.$session->starts_at->format('d-m-Y H:i').' s.d. '.$session->ends_at->format('d-m-Y H:i').'.',
+            'exam_sessions',
+            $session->id,
+        );
 
         return $session;
     }
@@ -1589,6 +1641,24 @@ class UktService
             'review_status' => $result->review_status,
         ], $note);
 
+        $member = $result->registration()->firstOrFail()->member()->firstOrFail();
+        $this->notifications->sendFromTemplate(
+            'ukt_result',
+            (int) $member->account_id,
+            Notification::TYPE_UKT_RESULT,
+            [
+                'nama' => $member->full_name,
+                'judul' => 'Hasil UKT — '.$event->title,
+                'detail' => $decision === 'ready_for_approval'
+                    ? 'Hasil Anda sudah ditinjau dan siap disahkan.'
+                    : 'Hasil Anda dikembalikan untuk koreksi. '.($note ?? ''),
+            ],
+            'Hasil UKT ditinjau: '.$event->title,
+            null,
+            'ukt_results',
+            $result->id,
+        );
+
         return $result->refresh();
     }
 
@@ -1636,7 +1706,7 @@ class UktService
             }
         }
 
-        return DB::transaction(function () use ($result, $approver, $decision, $note, $registration, $event): UktResult {
+        $approved = DB::transaction(function () use ($result, $approver, $decision, $note, $registration, $event): UktResult {
             if ($decision === 'rejected') {
                 $result->update([
                     'approval_status' => UktResult::APPROVAL_REJECTED,
@@ -1706,6 +1776,27 @@ class UktService
 
             return $result->refresh();
         });
+
+        // Notifikasi in-app ke anggota setelah transaksi pengesahan commit.
+        $member = $registration->member()->firstOrFail();
+        $this->notifications->sendFromTemplate(
+            'ukt_result',
+            (int) $member->account_id,
+            Notification::TYPE_UKT_RESULT,
+            [
+                'nama' => $member->full_name,
+                'judul' => 'Hasil UKT — '.$event->title,
+                'detail' => $decision === 'approved'
+                    ? 'Hasil UKT Anda disahkan dan tingkatan diperbarui.'
+                    : 'Hasil UKT Anda tidak disahkan. '.($note ?? ''),
+            ],
+            'Hasil UKT disahkan: '.$event->title,
+            null,
+            'ukt_results',
+            $approved->id,
+        );
+
+        return $approved;
     }
 
     /**

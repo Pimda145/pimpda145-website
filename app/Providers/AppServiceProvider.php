@@ -105,6 +105,7 @@ class AppServiceProvider extends ServiceProvider
 
             $menu[] = ['type' => 'link', 'label' => 'Dashboard', 'route' => 'dashboard'];
             $menu[] = ['type' => 'link', 'label' => 'Profil Saya', 'route' => 'profile.show'];
+            $menu[] = ['type' => 'link', 'label' => 'Notifikasi', 'route' => 'notifications.index'];
 
             if ($permissions->has($account, 'material.view')) {
                 $menu[] = ['type' => 'link', 'label' => 'Materi', 'route' => 'materials.index'];
@@ -145,6 +146,11 @@ class AppServiceProvider extends ServiceProvider
                 $menu[] = ['type' => 'link', 'label' => 'Pengumuman', 'route' => 'admin.announcements.index'];
                 $menu[] = ['type' => 'link', 'label' => 'Tinjauan Prestasi & Jurnal', 'route' => 'admin.achievements.index'];
                 $menu[] = ['type' => 'link', 'label' => 'UKT', 'route' => 'admin.ukt.index'];
+                $menu[] = ['type' => 'link', 'label' => 'Laporan', 'route' => 'admin.reports.index'];
+                $menu[] = ['type' => 'link', 'label' => 'Antrean Verifikasi', 'route' => 'admin.queues.index'];
+                $menu[] = ['type' => 'link', 'label' => 'Pengaturan', 'route' => 'admin.settings.index'];
+                $menu[] = ['type' => 'link', 'label' => 'Audit Log', 'route' => 'admin.audit-log.index'];
+                $menu[] = ['type' => 'link', 'label' => 'Backup', 'route' => 'admin.backups.index'];
             }
 
             $menu[] = ['type' => 'link', 'label' => 'Ganti Password', 'route' => 'password.change'];

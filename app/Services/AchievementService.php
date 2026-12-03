@@ -12,6 +12,7 @@ use App\Models\FileAsset;
 use App\Models\Journal;
 use App\Models\JournalAuthor;
 use App\Models\Member;
+use App\Models\Notification;
 use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Facades\DB;
@@ -38,6 +39,7 @@ class AchievementService
     public function __construct(
         private readonly AuditService $audit,
         private readonly PermissionService $permissions,
+        private readonly NotificationService $notifications,
     ) {}
 
     private function memberOf(Account $account): Member
@@ -179,6 +181,26 @@ class AchievementService
             'review_status' => $status,
             'note' => $note,
         ], $note);
+
+        // Notifikasi in-app ke pemilik prestasi (Tahap 09, F-16).
+        $this->notifications->sendFromTemplate(
+            'verification',
+            (int) $achievement->member->account_id,
+            Notification::TYPE_VERIFICATION,
+            [
+                'nama' => $achievement->member->full_name,
+                'judul' => 'Prestasi: '.$achievement->event_name,
+                'detail' => match ($decision) {
+                    'approved' => 'Prestasi Anda disetujui.',
+                    'needs_revision' => 'Prestasi Anda perlu perbaikan. '.($note ?? ''),
+                    default => 'Prestasi Anda ditolak. '.($note ?? ''),
+                },
+            ],
+            'Hasil tinjauan prestasi: '.$achievement->event_name,
+            null,
+            'achievements',
+            $achievement->id,
+        );
 
         return $achievement->refresh();
     }
@@ -355,6 +377,25 @@ class AchievementService
             'note' => $note,
         ], $note);
 
+        $this->notifications->sendFromTemplate(
+            'verification',
+            (int) $certificate->member->account_id,
+            Notification::TYPE_VERIFICATION,
+            [
+                'nama' => $certificate->member->full_name,
+                'judul' => 'Sertifikat: '.$certificate->title,
+                'detail' => match ($decision) {
+                    'verified' => 'Sertifikat Anda terverifikasi.',
+                    'needs_revision' => 'Sertifikat Anda perlu perbaikan. '.($note ?? ''),
+                    default => 'Sertifikat Anda ditolak. '.($note ?? ''),
+                },
+            ],
+            'Hasil verifikasi sertifikat: '.$certificate->title,
+            null,
+            'certificates',
+            $certificate->id,
+        );
+
         return $certificate->refresh();
     }
 
@@ -389,6 +430,21 @@ class AchievementService
             'title' => $certificate->title,
         ]);
 
+        $this->notifications->sendFromTemplate(
+            'verification',
+            (int) $member->account_id,
+            Notification::TYPE_VERIFICATION,
+            [
+                'nama' => $member->full_name,
+                'judul' => 'Sertifikat: '.$certificate->title,
+                'detail' => 'Sertifikat baru diterbitkan untuk Anda.',
+            ],
+            'Sertifikat diterbitkan: '.$certificate->title,
+            null,
+            'certificates',
+            $certificate->id,
+        );
+
         return $certificate;
     }
 
@@ -407,6 +463,21 @@ class AchievementService
         $this->audit->log($actor, 'certificate.revoke', 'certificates', $certificate->id, null, [
             'verification_status' => Certificate::STATUS_REVOKED,
         ], $reason);
+
+        $this->notifications->sendFromTemplate(
+            'verification',
+            (int) $certificate->member->account_id,
+            Notification::TYPE_VERIFICATION,
+            [
+                'nama' => $certificate->member->full_name,
+                'judul' => 'Sertifikat: '.$certificate->title,
+                'detail' => 'Sertifikat Anda dicabut. '.$reason,
+            ],
+            'Sertifikat dicabut: '.$certificate->title,
+            null,
+            'certificates',
+            $certificate->id,
+        );
 
         return $certificate->refresh();
     }
@@ -571,6 +642,26 @@ class AchievementService
             'review_status' => $status,
             'note' => $note,
         ], $note);
+
+        // Notifikasi ke penulis utama + penulis tambahan (bukan reviewer).
+        $recipients = JournalAuthor::query()
+            ->where('journal_id', $journal->id)
+            ->whereNotNull('account_id')
+            ->pluck('account_id')
+            ->push($journal->author_account_id)
+            ->unique();
+        $this->notifications->sendMany(
+            $recipients->all(),
+            Notification::TYPE_VERIFICATION,
+            'Hasil tinjauan jurnal: '.$journal->title,
+            match ($decision) {
+                'approved' => 'Jurnal Anda disetujui.',
+                'needs_revision' => 'Jurnal Anda perlu revisi. '.($note ?? ''),
+                default => 'Jurnal Anda diarsipkan. '.($note ?? ''),
+            },
+            'journals',
+            $journal->id,
+        );
 
         return $journal->refresh();
     }

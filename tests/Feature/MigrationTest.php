@@ -51,7 +51,9 @@ class MigrationTest extends TestCase
         $this->assertSame(15, \App\Models\MemberLevel::query()->count());
         $this->assertSame(47, \App\Models\Permission::query()->count());
         $this->assertSame(192, \App\Models\LevelPermission::query()->count());
-        $this->assertSame(8, \App\Models\SystemSetting::query()->count());
+        // 8 teknis (SystemSettingSeeder, Tahap 04) + 11 organisasi/pembayaran
+        // (OrganizationSettingSeeder, Tahap 09).
+        $this->assertSame(19, \App\Models\SystemSetting::query()->count());
         // Baris counter NBDTS (id=1, next_number=1) diinisialisasi oleh
         // migrasi — bukan oleh seeder dan bukan secara lazy saat alokasi
         // pertama (perbaikan deadlock konkurensi, laporan Tahap 04).

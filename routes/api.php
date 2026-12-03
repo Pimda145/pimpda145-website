@@ -13,7 +13,14 @@ use App\Http\Controllers\ApiJournalController;
 use App\Http\Controllers\ApiLevelController;
 use App\Http\Controllers\ApiMaterialController;
 use App\Http\Controllers\ApiMemberController;
+use App\Http\Controllers\ApiAuditLogController;
+use App\Http\Controllers\ApiBackupController;
+use App\Http\Controllers\ApiExportController;
+use App\Http\Controllers\ApiNotificationController;
+use App\Http\Controllers\ApiNotificationTemplateController;
 use App\Http\Controllers\ApiPaymentController;
+use App\Http\Controllers\ApiReportController;
+use App\Http\Controllers\ApiSettingController;
 use App\Http\Controllers\ApiPermissionController;
 use App\Http\Controllers\ApiPublicController;
 use App\Http\Controllers\ApiQuestionBankController;
@@ -370,4 +377,48 @@ Route::prefix('v1')->middleware(['auth', 'account.active'])->group(function (): 
     Route::post('/ukt-events/{event}/results/{result}/correct', [ApiUktResultController::class, 'correct'])
         ->middleware('can:ukt.correct')
         ->name('api.ukt-events.results.correct');
+    // Laporan (R1–R6) — Tahap 09
+    Route::get('/reports/members', [ApiReportController::class, 'members'])->name('api.reports.members');
+    Route::get('/reports/branches', [ApiReportController::class, 'branches'])->name('api.reports.branches');
+    Route::get('/reports/achievements', [ApiReportController::class, 'achievements'])->name('api.reports.achievements');
+    Route::get('/reports/certificates', [ApiReportController::class, 'certificates'])->name('api.reports.certificates');
+    Route::get('/reports/ukt/{event}', [ApiReportController::class, 'ukt'])->name('api.reports.ukt');
+    Route::get('/reports/payments', [ApiReportController::class, 'payments'])->name('api.reports.payments');
+    Route::get('/admin/overview', [ApiReportController::class, 'overview'])->name('api.admin.overview');
+    Route::get('/admin/queues', [ApiReportController::class, 'queues'])->name('api.admin.queues');
+
+    // Ekspor laporan (R7–R8) — Tahap 09
+    Route::post('/exports', [ApiExportController::class, 'store'])->name('api.exports.store');
+    Route::get('/exports/{export}', [ApiExportController::class, 'show'])->name('api.exports.show');
+    Route::get('/exports/{export}/download', [ApiExportController::class, 'download'])
+        ->middleware('signed')
+        ->name('api.exports.download');
+
+    // Notifikasi in-app (N1–N5) — Tahap 09
+    Route::get('/notifications', [ApiNotificationController::class, 'index'])->name('api.notifications.index');
+    Route::get('/notifications/unread-count', [ApiNotificationController::class, 'unreadCount'])->name('api.notifications.unread-count');
+    Route::post('/notifications/{notification}/read', [ApiNotificationController::class, 'read'])->name('api.notifications.read');
+    Route::post('/notifications/read-all', [ApiNotificationController::class, 'readAll'])->name('api.notifications.read-all');
+    Route::post('/notifications/send', [ApiNotificationController::class, 'send'])->name('api.notifications.send');
+
+    // Template notifikasi (N6–N7) — Tahap 09
+    Route::get('/notification-templates', [ApiNotificationTemplateController::class, 'index'])->name('api.notification-templates.index');
+    Route::put('/notification-templates/{template}', [ApiNotificationTemplateController::class, 'update'])->name('api.notification-templates.update');
+
+    // Audit log viewer — Tahap 09
+    Route::get('/audit-logs', [ApiAuditLogController::class, 'index'])->name('api.audit-logs.index');
+
+    // Pengaturan organisasi — Tahap 09
+    Route::get('/settings', [ApiSettingController::class, 'index'])->name('api.settings.index');
+    Route::put('/settings', [ApiSettingController::class, 'update'])->name('api.settings.update');
+
+    // Backup — Tahap 09
+    Route::get('/backups', [ApiBackupController::class, 'index'])->name('api.backups.index');
+    Route::post('/backups', [ApiBackupController::class, 'store'])->name('api.backups.store');
+    Route::get('/backups/{backup}', [ApiBackupController::class, 'show'])->name('api.backups.show');
+    Route::post('/backups/{backup}/verify', [ApiBackupController::class, 'verify'])->name('api.backups.verify');
+    Route::get('/backups/{backup}/download', [ApiBackupController::class, 'download'])
+        ->middleware('signed')
+        ->name('api.backups.download');
+
 });

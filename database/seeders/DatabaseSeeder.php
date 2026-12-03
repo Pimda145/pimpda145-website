@@ -19,6 +19,8 @@ class DatabaseSeeder extends Seeder
             PermissionSeeder::class,
             LevelPermissionSeeder::class,
             SystemSettingSeeder::class,
+            OrganizationSettingSeeder::class,
+            NotificationTemplateSeeder::class,
         ]);
     }
 }

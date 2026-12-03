@@ -16,6 +16,7 @@ use App\Models\Material;
 use App\Models\MaterialAttachment;
 use App\Models\MaterialCategory;
 use App\Models\MaterialProgress;
+use App\Models\Notification;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
@@ -32,6 +33,7 @@ class ContentService
     public function __construct(
         private readonly AuditService $audit,
         private readonly PermissionService $permissions,
+        private readonly NotificationService $notifications,
     ) {}
 
     /** Slug unik di dalam tabel terkait. */
@@ -181,6 +183,19 @@ class ContentService
 
         $this->audit->log($actor, 'content.material.publish', 'materials', $material->id, $before, ['status' => $material->status]);
 
+        // Notifikasi materi baru ke audience (Tahap 09, F-16): bila
+        // materi diterbitkan sekarang (bukan terjadwal).
+        if ($material->status === Material::STATUS_PUBLISHED) {
+            $this->notifications->sendMany(
+                $this->notifications->activeAccountIdsByLevel($material->target_levels ?? [])->all(),
+                Notification::TYPE_MATERIAL_NEW,
+                'Materi baru: '.$material->title,
+                'Materi "'.$material->title.'" sudah diterbitkan.',
+                'materials',
+                $material->id,
+            );
+        }
+
         return $material->fresh();
     }
 
@@ -297,6 +312,22 @@ class ContentService
         $activity->update(['status' => Activity::STATUS_PUBLISHED, 'published_at' => now()]);
 
         $this->audit->log($actor, 'content.activity.publish', 'activities', $activity->id, $before, ['status' => Activity::STATUS_PUBLISHED]);
+
+        // Notifikasi kegiatan baru ke peserta terdaftar (Tahap 09).
+        $recipientIds = $activity->registrations()
+            ->where('status', ActivityRegistration::STATUS_REGISTERED)
+            ->with('member')
+            ->get()
+            ->map(fn (ActivityRegistration $r): int => (int) $r->member->account_id)
+            ->all();
+        $this->notifications->sendMany(
+            $recipientIds,
+            Notification::TYPE_ACTIVITY_NEW,
+            'Kegiatan: '.$activity->title,
+            'Kegiatan "'.$activity->title.'" sudah diterbitkan.',
+            'activities',
+            $activity->id,
+        );
 
         return $activity->fresh();
     }
@@ -460,6 +491,16 @@ class ContentService
         $announcement->update(['status' => Announcement::STATUS_PUBLISHED, 'published_at' => now()]);
 
         $this->audit->log($actor, 'content.announcement.publish', 'announcements', $announcement->id, $before, ['status' => Announcement::STATUS_PUBLISHED]);
+
+        // Pengumuman terbit diberitahukan ke seluruh akun aktif (Tahap 09).
+        $this->notifications->sendMany(
+            $this->notifications->activeAccountIds()->all(),
+            Notification::TYPE_ANNOUNCEMENT,
+            'Pengumuman: '.$announcement->title,
+            mb_substr($announcement->body ?? '', 0, 500),
+            'announcements',
+            $announcement->id,
+        );
 
         return $announcement->fresh();
     }
