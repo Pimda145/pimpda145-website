@@ -43,6 +43,12 @@ class ProfilePhotoService
 
     public const STORAGE_DIRECTORY = 'profile-photos';
 
+    /** Pesan bila ekstensi GD PHP tidak aktif di server. */
+    public const GD_UNAVAILABLE_MESSAGE = 'Ekstensi GD PHP belum aktif di server. Aktifkan extension=gd di php.ini lalu restart server.';
+
+    /** Pesan bila isi file bukan gambar yang dapat dibaca/didekode. */
+    public const UNDECODABLE_MESSAGE = 'File gambar tidak dapat dibaca.';
+
     public function __construct(
         private readonly AuditService $audit,
     ) {}
@@ -113,16 +119,44 @@ class ProfilePhotoService
     }
 
     /**
+     * Apakah GD tersedia untuk mengolah foto. Bila GD tidak aktif (mis.
+     * ekstensi belum diaktifkan di php.ini XAMPP), fungsi
+     * imagecreatefromstring()/getimagesizefromstring() tidak ada dan
+     * pemanggilannya di PHP 8 melempar Error yang tidak dapat diredam @
+     * — jadi periksa dulu di sini, jangan coba-coba memanggilnya.
+     * Pola yang sama dengan ScanService::gdAvailable().
+     */
+    public static function gdAvailable(): bool
+    {
+        return extension_loaded('gd') && function_exists('imagecreatefromstring');
+    }
+
+    /**
      * Olah isi file gambar menjadi JPEG persegi siap tampil.
      * Validasi ISI (bukan hanya MIME browser): `imagecreatefromstring`
      * gagal bila file bukan gambar asli → ValidationException (422)
      * pada field `photo`, konsisten dengan validasi FormRequest.
      *
+     * Bila GD tidak aktif di server, lempar ValidationException (422)
+     * dengan pesan yang jelas, bukan error 500.
+     *
      * @throws \Illuminate\Validation\ValidationException bila isi file bukan gambar yang didukung
      */
     public function processImage(string $contents, ?string $declaredMime = null): string
     {
-        $info = @getimagesizefromstring($contents);
+        if (! self::gdAvailable()) {
+            throw ValidationException::withMessages([
+                'photo' => self::GD_UNAVAILABLE_MESSAGE,
+            ]);
+        }
+
+        try {
+            $info = @getimagesizefromstring($contents);
+        } catch (\Throwable) {
+            throw ValidationException::withMessages([
+                'photo' => self::UNDECODABLE_MESSAGE,
+            ]);
+        }
 
         if ($info === false || ! in_array($info['mime'] ?? '', self::ALLOWED_MIME_TYPES, true)) {
             throw ValidationException::withMessages([
@@ -130,11 +164,17 @@ class ProfilePhotoService
             ]);
         }
 
-        $image = @imagecreatefromstring($contents);
+        try {
+            $image = @imagecreatefromstring($contents);
+        } catch (\Throwable) {
+            throw ValidationException::withMessages([
+                'photo' => self::UNDECODABLE_MESSAGE,
+            ]);
+        }
 
         if ($image === false) {
             throw ValidationException::withMessages([
-                'photo' => 'File gambar tidak dapat dibaca.',
+                'photo' => self::UNDECODABLE_MESSAGE,
             ]);
         }
 
