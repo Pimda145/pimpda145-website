@@ -40,6 +40,9 @@ class UpdateMemberRequest extends FormRequest
         'birth_place',
         'birth_date',
         'joined_at',
+        // `photo_path` mentah tetap terkunci: foto profil diunggah lewat
+        // jalur khusus (UploadProfilePhotoRequest, field `photo`) dan
+        // path ditentukan server (revisi 2026-12-03).
         'photo_path',
         'guardian_name',
         'guardian_contact',

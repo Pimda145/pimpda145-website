@@ -107,6 +107,22 @@ class AchievementController extends Controller
         $this->achievements->attachAchievementFile($achievement, $asset, $request->user());
 
         return redirect()->route('achievements.show', $achievement)
-            ->with('status', 'Bukti berhasil dilampirkan.');
+            ->with('status', 'Bukti berhasil dilampirkan. Foto bukti ditampilkan sebagai versi scan berwarna.');
+    }
+
+    public function rotateFile(Request $request, Achievement $achievement, \App\Models\AchievementFile $file): RedirectResponse
+    {
+        if ((int) $file->achievement_id !== (int) $achievement->id) {
+            abort(404, 'File tidak ditemukan pada prestasi ini.');
+        }
+
+        $request->validate([
+            'degrees' => ['required', 'integer', 'in:90,180,270'],
+        ]);
+
+        $this->achievements->rotateEvidence($file, $request->user(), (int) $request->input('degrees'));
+
+        return redirect()->back(fallback: route('achievements.show', $achievement))
+            ->with('status', 'Versi scan bukti berhasil diputar.');
     }
 }

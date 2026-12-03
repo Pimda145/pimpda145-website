@@ -39,6 +39,9 @@
             </p>
         @endif
         @if(in_array($achievement->review_status, ['draft', 'needs_revision'], true))
+            @if($achievement->files->isEmpty())
+                <p><strong>Bukti wajib:</strong> lampirkan minimal satu bukti (foto ijazah/sertifikat atau dokumen) sebelum mengirim — prestasi tanpa bukti tidak dapat dikirim untuk ditinjau.</p>
+            @endif
             <form method="POST" action="{{ route('achievements.submit', $achievement) }}">
                 @csrf
                 <button class="btn btn-primary" type="submit">Kirim untuk Ditinjau</button>
@@ -47,12 +50,26 @@
     </div>
     <div class="card">
         <h2>Bukti</h2>
+        <p class="muted">Foto bukti ditampilkan sebagai versi scan berwarna (lebih jelas, orientasi diperbaiki). File asli disimpan sebagai arsip privat dan tidak ditampilkan di sini. Dokumen non-foto (mis. PDF) ditampilkan apa adanya.</p>
         @if($achievement->files->isEmpty())
-            <p class="muted">Belum ada bukti yang dilampirkan.</p>
+            <p class="muted">Belum ada bukti yang dilampirkan. Bukti wajib dilampirkan sebelum prestasi dikirim untuk ditinjau.</p>
         @else
             @foreach($achievement->files as $file)
+                @php $display = $file->displayFileAsset(); @endphp
                 <div>
-                    <a href="{{ route('api.files.download', ['asset' => $file->file_asset_id]) }}">{{ $file->fileAsset?->original_name ?? 'File' }}</a>
+                    @if($file->hasScan() && $display !== null && str_starts_with((string) $display->mime_type, 'image/'))
+                        <img src="{{ route('api.files.download', ['asset' => $display->id]) }}" alt="Versi scan bukti {{ $file->fileAsset?->original_name }}" style="max-width:100%;">
+                        <br><span class="muted">Versi scan (berwarna) — {{ $file->fileAsset?->original_name }}</span>
+                        @if($achievement->isEditableByOwner())
+                            <form method="POST" action="{{ route('achievements.files.rotate', [$achievement, $file]) }}" style="display:inline;">
+                                @csrf
+                                <input type="hidden" name="degrees" value="90">
+                                <button class="btn" type="submit">Putar scan 90°</button>
+                            </form>
+                        @endif
+                    @elseif($display !== null)
+                        <a href="{{ route('api.files.download', ['asset' => $display->id]) }}">{{ $file->fileAsset?->original_name ?? 'File' }}</a>
+                    @endif
                     <span class="muted">{{ $file->uploaded_at?->format('d-m-Y H:i') }}</span>
                 </div>
             @endforeach
@@ -61,7 +78,7 @@
             <form method="POST" action="{{ route('achievements.files.store', $achievement) }}" enctype="multipart/form-data">
                 @csrf
                 <div class="field">
-                    <label for="file">Lampirkan bukti (PDF/dokumen/gambar, maks. 10 MB)</label>
+                    <label for="file">Lampirkan bukti (PDF/dokumen/gambar, maks. 10 MB) — wajib sebelum dikirim</label>
                     <input type="file" id="file" name="file" required>
                 </div>
                 <button class="btn" type="submit">Unggah Bukti</button>

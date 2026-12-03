@@ -109,6 +109,20 @@ class FileService
             return true;
         }
 
+        // Bukti prestasi FOTO: bila versi scan sudah ada, file ASLI adalah
+        // master/arsip privat dan TIDAK boleh diunduh/ditampilkan lewat
+        // rute unduhan normal (klarifikasi pemilik 2026-12-03 — yang
+        // tampil hanya versi scan; akses asli untuk audit adalah
+        // keputusan terpisah dan belum ditambahkan).
+        $achievementFileForOriginal = AchievementFile::query()
+            ->where('file_asset_id', $asset->id)
+            ->whereNotNull('scanned_file_asset_id')
+            ->first();
+
+        if ($achievementFileForOriginal !== null) {
+            return false;
+        }
+
         if ($account === null || ! $account->isActive()) {
             return false;
         }
@@ -135,9 +149,15 @@ class FileService
         }
 
         // Bukti prestasi: pemilik prestasi atau reviewer prestasi.
+        // Berlaku untuk file asli (bila belum ada scan) MAUPUN versi
+        // scan yang ditampilkan; file asli yang sudah punya scan sudah
+        // ditolak di atas.
         $achievementFile = AchievementFile::query()
             ->with('achievement')
-            ->where('file_asset_id', $asset->id)
+            ->where(function ($query) use ($asset): void {
+                $query->where('file_asset_id', $asset->id)
+                    ->orWhere('scanned_file_asset_id', $asset->id);
+            })
             ->first();
 
         if ($achievementFile !== null && $achievementFile->achievement !== null) {

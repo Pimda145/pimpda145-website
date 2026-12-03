@@ -8,12 +8,14 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\MemberStatusRequest;
 use App\Http\Requests\StoreMemberRequest;
 use App\Http\Requests\UpdateMemberRequest;
+use App\Http\Requests\UploadProfilePhotoRequest;
 use App\Models\Account;
 use App\Models\Member;
 use App\Models\MemberLevel;
 use App\Services\AccountService;
 use App\Services\MemberService;
 use App\Services\PermissionService;
+use App\Services\ProfilePhotoService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
@@ -29,6 +31,7 @@ class MemberController extends Controller
         private readonly MemberService $members,
         private readonly AccountService $accounts,
         private readonly PermissionService $permissions,
+        private readonly ProfilePhotoService $photos,
     ) {}
 
     /** A-02 — daftar anggota + pencarian/filter + pagination. */
@@ -153,6 +156,22 @@ class MemberController extends Controller
         return redirect()
             ->route('admin.members.show', $member)
             ->with('status', 'Data anggota berhasil diperbarui.');
+    }
+
+    /** A-04 — Admin mengatur/mengganti foto profil anggota mana pun. */
+    public function updatePhoto(UploadProfilePhotoRequest $request, Member $member): RedirectResponse
+    {
+        $this->photos->store(
+            $member,
+            $request->file('photo'),
+            $request->user(),
+            true,
+            $request,
+        );
+
+        return redirect()
+            ->route('admin.members.show', $member)
+            ->with('status', 'Foto profil anggota berhasil diperbarui.');
     }
 
     /** A-04 — tangguhkan akun. */

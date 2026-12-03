@@ -70,6 +70,11 @@ class AchievementCertificateJournalTest extends TestCase
 
     private function submitAchievement(Account $member, Achievement $achievement): void
     {
+        // Bukti wajib sebelum kirim (revisi Task 1): lampirkan dulu.
+        $this->actingAs($member)->postJson("/api/v1/achievements/{$achievement->id}/files", [
+            'file' => UploadedFile::fake()->create('bukti.pdf', 100, 'application/pdf'),
+        ])->assertCreated();
+
         $response = $this->actingAs($member)->postJson("/api/v1/achievements/{$achievement->id}/submit");
         $response->assertOk();
         $this->assertSame('pending_review', $achievement->refresh()->review_status);

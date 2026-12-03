@@ -18,6 +18,7 @@ use App\Models\ReportExport;
 use App\Models\SystemSetting;
 use App\Models\UktEvent;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
 use Tests\TestCase;
 
@@ -215,6 +216,9 @@ class AdminReportingTest extends TestCase
         $admin = Account::factory()->admin()->create();
         $siswa = Account::factory()->level('siswa_1')->create();
         $achievement = $this->createAchievement($siswa);
+        $this->actingAs($siswa)->postJson("/api/v1/achievements/{$achievement->id}/files", [
+            'file' => UploadedFile::fake()->create('bukti.pdf', 100, 'application/pdf'),
+        ])->assertCreated();
         $this->actingAs($siswa)->postJson("/api/v1/achievements/{$achievement->id}/submit")->assertOk();
 
         $response = $this->actingAs($admin)->getJson('/api/v1/admin/queues');
@@ -412,6 +416,9 @@ class AdminReportingTest extends TestCase
         $admin = Account::factory()->admin()->create();
         $siswa = Account::factory()->level('siswa_1')->create();
         $achievement = $this->createAchievement($siswa);
+        $this->actingAs($siswa)->postJson("/api/v1/achievements/{$achievement->id}/files", [
+            'file' => UploadedFile::fake()->create('bukti.pdf', 100, 'application/pdf'),
+        ])->assertCreated();
         $this->actingAs($siswa)->postJson("/api/v1/achievements/{$achievement->id}/submit")->assertOk();
 
         $this->actingAs($admin)->postJson("/api/v1/achievements/{$achievement->id}/review", [

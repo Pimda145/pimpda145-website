@@ -40,6 +40,8 @@ class AchievementService
         private readonly AuditService $audit,
         private readonly PermissionService $permissions,
         private readonly NotificationService $notifications,
+        private readonly ScanService $scans,
+        private readonly FileService $files,
     ) {}
 
     private function memberOf(Account $account): Member
@@ -67,7 +69,7 @@ class AchievementService
     /** @param  array<string, mixed>  $filters */
     public function visibleAchievements(Account $account, array $filters, int $perPage = 15): LengthAwarePaginator
     {
-        $query = Achievement::query()->with(['member.account', 'files.fileAsset', 'reviewer']);
+        $query = Achievement::query()->with(['member.account', 'files.fileAsset', 'files.scannedFileAsset', 'reviewer']);
 
         if (! $this->permissions->has($account, 'achievement.review')) {
             $query->where('member_id', $this->memberOf($account)->id);
@@ -138,6 +140,12 @@ class AchievementService
 
         if (! in_array($achievement->review_status, [Achievement::STATUS_DRAFT, Achievement::STATUS_NEEDS_REVISION], true)) {
             abort(400, 'Prestasi ini tidak dapat dikirim untuk ditinjau dari status saat ini.');
+        }
+
+        // Bukti wajib sebelum kirim (revisi Task 1, 2026-12-03): tanpa
+        // bukti, prestasi tidak dapat masuk antrean tinjauan.
+        if ($achievement->files()->count() === 0) {
+            abort(422, 'Prestasi tidak dapat dikirim: lampirkan minimal satu bukti (foto ijazah/sertifikat atau dokumen) sebelum mengirim untuk ditinjau.');
         }
 
         $achievement->update([
@@ -224,7 +232,87 @@ class AchievementService
             'original_name' => $asset->original_name,
         ]);
 
-        return $file;
+        // Foto bukti (jpg/jpeg/png/webp): buat turunan "mirip scan"
+        // berwarna. File asli tetap utuh sebagai master; yang
+        // ditampilkan di UI adalah versi scan (displayFileAsset()).
+        // Bila GD gagal, unggahan tetap berhasil tanpa versi scan.
+        $scanned = $this->scans->generateScan($asset, $account);
+
+        if ($scanned !== null) {
+            $file->update(['scanned_file_asset_id' => $scanned->id]);
+
+            $this->audit->log($account, 'achievement.file.scan', 'achievement_files', $file->id, null, [
+                'achievement_id' => $achievement->id,
+                'original_file_asset_id' => $asset->id,
+                'scanned_file_asset_id' => $scanned->id,
+            ]);
+        }
+
+        return $file->refresh();
+    }
+
+    /**
+     * Putar versi scan bukti foto 90°/180°/270° (perbaiki orientasi
+     * kertas yang miring). Yang boleh memutar: pemilik (selama masih
+     * dapat diubah) atau reviewer (selama menunggu tinjauan). File
+     * asli tidak pernah diputar/diubah. Bila belum ada versi scan
+     * (mis. unggahan lama), scan dibuat dulu dari aslinya.
+     */
+    public function rotateEvidence(AchievementFile $file, Account $account, int $degrees): AchievementFile
+    {
+        $achievement = $file->achievement;
+        $degrees = ((int) $degrees % 360 + 360) % 360;
+
+        if (! in_array($degrees, [90, 180, 270], true)) {
+            abort(422, 'Rotasi hanya dapat 90, 180, atau 270 derajat.');
+        }
+
+        $ownMemberId = $account->member()->first()?->id;
+        $isOwner = $ownMemberId !== null && (int) $achievement->member_id === (int) $ownMemberId;
+        $isReviewer = $this->permissions->has($account, 'achievement.review')
+            && (int) $achievement->member->account_id !== (int) $account->id;
+
+        if ($isOwner && ! $achievement->isEditableByOwner()) {
+            // Pemilik yang prestasinya sedang ditinjau/disahkan tidak
+            // memutar sendiri; reviewer yang melakukannya.
+            if (! $isReviewer) {
+                abort(403, 'Bukti tidak dapat diputar setelah prestasi disetujui atau sedang ditinjau.');
+            }
+        }
+
+        if (! $isOwner && ! $isReviewer) {
+            throw new AuthorizationException('Anda tidak dapat memutar bukti prestasi ini.');
+        }
+
+        $scanned = $file->scannedFileAsset;
+
+        if ($scanned === null) {
+            $scanned = $this->scans->generateScan($file->fileAsset, $account);
+
+            if ($scanned === null) {
+                abort(422, 'Bukti ini bukan foto, sehingga tidak dapat diputar sebagai scan.');
+            }
+
+            $file->update(['scanned_file_asset_id' => $scanned->id]);
+        }
+
+        $rotated = $this->scans->rotateScan($scanned, $degrees);
+
+        if ($rotated === null) {
+            abort(422, 'Versi scan tidak dapat diputar.');
+        }
+
+        $before = (int) $file->rotation_degrees;
+        $file->update(['rotation_degrees' => ($before + $degrees) % 360]);
+
+        $this->audit->log($account, 'achievement.file.rotate', 'achievement_files', $file->id, [
+            'rotation_degrees' => $before,
+        ], [
+            'rotation_degrees' => (int) $file->rotation_degrees,
+            'rotated_by_degrees' => $degrees,
+        ]);
+
+        return $file->refresh();
     }
 
     public function deleteAchievementFile(AchievementFile $file, Account $account): void
@@ -236,7 +324,15 @@ class AchievementService
             abort(403, 'Bukti tidak dapat dihapus setelah prestasi disetujui atau sedang ditinjau.');
         }
 
+        $scanned = $file->scannedFileAsset;
+
         $file->delete();
+
+        // Versi scan ikut dihapus (fisik + metadata); file asli tetap
+        // mengikuti perilaku lama (tidak dihapus fisik di sini).
+        if ($scanned !== null) {
+            $this->files->delete($scanned, $account, 'Bukti prestasi dihapus.');
+        }
 
         $this->audit->log($account, 'achievement.file.delete', 'achievement_files', $file->id, [
             'achievement_id' => $achievement->id,

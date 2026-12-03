@@ -14,7 +14,24 @@
     @endif
 
     <div class="card">
-        <h2>{{ $member->full_name }}</h2>
+        <div class="profile-photo-row">
+            @include('partials.profile-photo', ['member' => $member, 'size' => 96])
+            <div>
+                <h2 style="margin:0;">{{ $member->full_name }}</h2>
+                <span class="muted">{{ $member->account?->nbdts ?? '—' }} &middot; {{ $member->level?->name ?? '—' }}</span>
+            </div>
+        </div>
+        <form method="POST" action="{{ route('admin.members.photo.update', $member) }}" enctype="multipart/form-data" style="margin-bottom: var(--space-4);">
+            @csrf
+            <div class="field">
+                <label for="photo">Atur / ganti foto profil anggota (jpg/jpeg/png/webp, maks. 5 MB)</label>
+                <input type="file" id="photo" name="photo" accept=".jpg,.jpeg,.png,.webp,image/jpeg,image/png,image/webp" required>
+                @error('photo')
+                    <p class="alert alert-error" role="alert">{{ $message }}</p>
+                @enderror
+            </div>
+            <button class="btn btn-primary" type="submit">Simpan Foto Profil</button>
+        </form>
         <dl class="kv">
             <dt>NBDTS</dt>
             <dd><strong>{{ $member->account?->nbdts ?? '—' }}</strong></dd>

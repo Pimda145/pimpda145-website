@@ -187,6 +187,30 @@ class ApiAchievementController extends Controller
         ]);
     }
 
+    /**
+     * Putar versi scan bukti foto 90°/180°/270°. Otorisasi ada di
+     * service (pemilik selama dapat diubah, atau reviewer).
+     */
+    public function rotateFile(Request $request, Achievement $achievement, AchievementFile $file): JsonResponse
+    {
+        if ((int) $file->achievement_id !== (int) $achievement->id) {
+            abort(404, 'File tidak ditemukan pada prestasi ini.');
+        }
+
+        $request->validate([
+            'degrees' => ['required', 'integer', 'in:90,180,270'],
+        ]);
+
+        $file = $this->achievements->rotateEvidence($file, $request->user(), (int) $request->input('degrees'));
+
+        return response()->json([
+            'success' => true,
+            'data' => $this->fileSummary($file),
+            'meta' => null,
+            'errors' => null,
+        ]);
+    }
+
     private function summary(Achievement $achievement): array
     {
         return [
@@ -224,6 +248,10 @@ class ApiAchievementController extends Controller
 
     private function fileSummary(AchievementFile $file): array
     {
+        // Yang ditampilkan/diunduh adalah VERSI SCAN bila ada (klarifikasi
+        // pemilik 2026-12-03); file asli foto tidak diekspos di API.
+        // Dokumen non-foto tidak punya scan, jadi memakai file asli.
+        $display = $file->displayFileAsset();
         $asset = $file->fileAsset;
 
         return [
@@ -233,7 +261,9 @@ class ApiAchievementController extends Controller
             'mime_type' => $asset?->mime_type,
             'size_bytes' => $asset?->size_bytes,
             'uploaded_at' => $file->uploaded_at?->toDateTimeString(),
-            'download_url' => $asset !== null ? route('api.files.download', ['asset' => $asset->id]) : null,
+            'is_scan' => $file->hasScan(),
+            'rotation_degrees' => (int) $file->rotation_degrees,
+            'download_url' => $display !== null ? route('api.files.download', ['asset' => $display->id]) : null,
         ];
     }
 }

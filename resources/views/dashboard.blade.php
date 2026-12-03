@@ -7,6 +7,13 @@
 
     <div class="card">
         <h2>Identitas Saya</h2>
+        <div class="profile-photo-row">
+            @include('partials.profile-photo', ['member' => $member, 'size' => 72])
+            <div>
+                <strong>{{ $member->full_name }}</strong><br>
+                <span class="muted">Selamat datang, {{ $member->full_name }} ({{ $account->nbdts }})</span>
+            </div>
+        </div>
         <dl class="kv">
             <dt>NBDTS</dt>
             <dd><strong>{{ $account->nbdts }}</strong></dd>

@@ -5,7 +5,9 @@ declare(strict_types=1);
 namespace App\Http\Controllers;
 
 use App\Http\Requests\UpdateProfileRequest;
+use App\Http\Requests\UploadProfilePhotoRequest;
 use App\Services\MemberService;
+use App\Services\ProfilePhotoService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\View\View;
 
@@ -19,6 +21,7 @@ class ProfileController extends Controller
 {
     public function __construct(
         private readonly MemberService $members,
+        private readonly ProfilePhotoService $photos,
     ) {}
 
     public function show(): View
@@ -58,5 +61,23 @@ class ProfileController extends Controller
         return redirect()
             ->route('profile.show')
             ->with('status', 'Profil berhasil diperbarui.');
+    }
+
+    /** Unggah/ganti foto profil sendiri (jalur khusus, bukan `photo_path` mentah). */
+    public function updatePhoto(UploadProfilePhotoRequest $request): RedirectResponse
+    {
+        $member = auth()->user()->member()->firstOrFail();
+
+        $this->photos->store(
+            $member,
+            $request->file('photo'),
+            auth()->user(),
+            false,
+            $request,
+        );
+
+        return redirect()
+            ->route('profile.show')
+            ->with('status', 'Foto profil berhasil diperbarui.');
     }
 }

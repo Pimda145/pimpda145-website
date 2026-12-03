@@ -54,6 +54,40 @@ class Member extends Model
         return $this->belongsTo(Account::class, 'account_id');
     }
 
+    /**
+     * URL penayangan foto profil lewat controller terotorisasi
+     * (ProfilePhotoController) — BUKAN path storage mentah; `photo_path`
+     * tidak pernah diekspos ke klien. Null bila belum ada foto (view
+     * menampilkan placeholder inisial).
+     */
+    public function photoUrl(): ?string
+    {
+        if ($this->photo_path === null || $this->photo_path === '') {
+            return null;
+        }
+
+        return route('profile.photo.show', $this);
+    }
+
+    /** Inisial nama untuk placeholder bila belum ada foto (maks. 2 huruf). */
+    public function initials(): string
+    {
+        $words = preg_split('/\s+/', trim($this->full_name ?? '')) ?: [];
+        $initials = '';
+
+        foreach ($words as $word) {
+            if ($word !== '') {
+                $initials .= mb_strtoupper(mb_substr($word, 0, 1));
+            }
+
+            if (mb_strlen($initials) >= 2) {
+                break;
+            }
+        }
+
+        return $initials !== '' ? $initials : '?';
+    }
+
     public function level(): BelongsTo
     {
         return $this->belongsTo(MemberLevel::class, 'current_level_id');

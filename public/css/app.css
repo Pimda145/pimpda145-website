@@ -203,3 +203,9 @@ a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible
 @media (min-width: 1440px) {
     .app-main .content { max-width: var(--content-max-width); }
 }
+
+/* Foto profil — lingkaran; placeholder inisial memakai palet netral
+   sementara (bukan warna resmi, U-001). */
+.profile-photo { object-fit: cover; border-radius: 50%; border: 1px solid var(--color-border); background: var(--color-surface-muted); display: inline-block; vertical-align: middle; }
+.avatar-initials { display: inline-flex; align-items: center; justify-content: center; border-radius: 50%; background: var(--color-surface-muted); color: var(--color-muted); font-weight: 700; border: 1px solid var(--color-border); vertical-align: middle; }
+.profile-photo-row { display: flex; align-items: center; gap: var(--space-4); flex-wrap: wrap; margin-bottom: var(--space-4); }

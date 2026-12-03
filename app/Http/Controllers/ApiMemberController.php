@@ -9,10 +9,12 @@ use App\Http\Requests\MemberStatusRequest;
 use App\Http\Requests\StoreMemberRequest;
 use App\Http\Requests\UpdateMemberRequest;
 use App\Http\Requests\UpdateProfileRequest;
+use App\Http\Requests\UploadProfilePhotoRequest;
 use App\Models\Account;
 use App\Models\Member;
 use App\Services\AccountService;
 use App\Services\MemberService;
+use App\Services\ProfilePhotoService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 
@@ -26,6 +28,7 @@ class ApiMemberController extends Controller
     public function __construct(
         private readonly AccountService $accounts,
         private readonly MemberService $members,
+        private readonly ProfilePhotoService $photos,
     ) {}
 
     /** M1 — daftar anggota + pencarian (NBDTS/nama/tingkatan/status). */
@@ -309,6 +312,46 @@ class ApiMemberController extends Controller
         ]);
     }
 
+    /** M12a — unggah/ganti foto profil sendiri (jalur khusus, bukan `photo_path` mentah). */
+    public function updateProfilePhoto(UploadProfilePhotoRequest $request): JsonResponse
+    {
+        $member = $request->user()->member()->firstOrFail();
+
+        $updated = $this->photos->store(
+            $member,
+            $request->file('photo'),
+            $request->user(),
+            false,
+            $request,
+        );
+
+        return response()->json([
+            'success' => true,
+            'data' => $this->memberDetail($updated),
+            'meta' => null,
+            'errors' => null,
+        ]);
+    }
+
+    /** M4a — Admin mengatur/mengganti foto profil anggota mana pun. */
+    public function updateMemberPhoto(UploadProfilePhotoRequest $request, Member $member): JsonResponse
+    {
+        $updated = $this->photos->store(
+            $member,
+            $request->file('photo'),
+            $request->user(),
+            true,
+            $request,
+        );
+
+        return response()->json([
+            'success' => true,
+            'data' => $this->memberDetail($updated),
+            'meta' => null,
+            'errors' => null,
+        ]);
+    }
+
     private function changeMemberStatus(MemberStatusRequest $request, Member $member, string $newStatus): JsonResponse
     {
         $account = $member->account()->firstOrFail();
@@ -391,6 +434,9 @@ class ApiMemberController extends Controller
         $summary['education_name'] = $member->education_name;
         $summary['address'] = $member->address;
         $summary['email'] = $member->email;
+        // URL penayangan terotorisasi (null bila belum ada foto); path
+        // storage mentah (`photo_path`) TIDAK PERNAH diekspos ke klien.
+        $summary['photo_url'] = $member->photoUrl();
         $summary['emergency_contact_name'] = $member->emergency_contact_name;
         $summary['emergency_contact_phone'] = $member->emergency_contact_phone;
         $summary['rank_history_count'] = $member->rankHistories()->count();

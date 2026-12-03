@@ -23,6 +23,7 @@ use App\Http\Controllers\JournalController;
 use App\Http\Controllers\MaterialController;
 use App\Http\Controllers\NotificationController;
 use App\Http\Controllers\ProfileController;
+use App\Http\Controllers\ProfilePhotoController;
 use App\Http\Controllers\PublicController;
 use App\Http\Controllers\UktController;
 use Illuminate\Support\Facades\Route;
@@ -73,6 +74,12 @@ Route::middleware(['auth', 'account.active'])->group(function (): void {
     Route::get('/profil-saya', [ProfileController::class, 'show'])->name('profile.show');
     Route::get('/profil-saya/edit', [ProfileController::class, 'edit'])->name('profile.edit');
     Route::patch('/profil-saya', [ProfileController::class, 'update'])->name('profile.update');
+    Route::post('/profil-saya/foto', [ProfileController::class, 'updatePhoto'])->name('profile.photo.update');
+
+    // Foto profil dari storage privat — penayangan terotorisasi
+    // (pemilik sendiri / pemegang `member.view`); tanpa foto → 404 dan
+    // view menampilkan placeholder inisial.
+    Route::get('/foto-profil/{member}', [ProfilePhotoController::class, 'show'])->name('profile.photo.show');
 
     // Portal anggota — Cabang, Materi, Kegiatan, Galeri, Pengumuman (Tahap 06).
     Route::get('/cabang-latihan', [BranchController::class, 'index'])->name('branches.index');
@@ -101,6 +108,7 @@ Route::middleware(['auth', 'account.active'])->group(function (): void {
     Route::patch('/prestasi/{achievement}', [AchievementController::class, 'update'])->name('achievements.update');
     Route::post('/prestasi/{achievement}/kirim', [AchievementController::class, 'submit'])->name('achievements.submit');
     Route::post('/prestasi/{achievement}/bukti', [AchievementController::class, 'attachFile'])->name('achievements.files.store');
+    Route::post('/prestasi/{achievement}/bukti/{file}/putar', [AchievementController::class, 'rotateFile'])->name('achievements.files.rotate');
 
     Route::get('/sertifikat', [CertificateController::class, 'index'])->name('certificates.index');
     Route::get('/sertifikat/baru', [CertificateController::class, 'create'])->name('certificates.create');
@@ -144,6 +152,7 @@ Route::middleware(['auth', 'account.active'])->group(function (): void {
         Route::get('/anggota/{member}', [AdminMemberController::class, 'show'])->name('admin.members.show');
         Route::get('/anggota/{member}/edit', [AdminMemberController::class, 'edit'])->name('admin.members.edit');
         Route::patch('/anggota/{member}', [AdminMemberController::class, 'update'])->name('admin.members.update');
+        Route::post('/anggota/{member}/foto', [AdminMemberController::class, 'updatePhoto'])->name('admin.members.photo.update');
         Route::post('/anggota/{member}/suspend', [AdminMemberController::class, 'suspend'])->name('admin.members.suspend');
         Route::post('/anggota/{member}/activate', [AdminMemberController::class, 'activate'])->name('admin.members.activate');
         Route::post('/anggota/{member}/archive', [AdminMemberController::class, 'archive'])->name('admin.members.archive');

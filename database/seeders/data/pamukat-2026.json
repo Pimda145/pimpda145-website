@@ -1,0 +1,495 @@
+{
+  "source": {
+    "title": "PAMUKAT TAPAK SUCI — Panduan Materi Ujian Tingkat, Materi Siswa Dasar Satu – Dasar Empat, Edisi Kedua – 2026",
+    "docx": {
+      "file": "PAMUKAT_-_Edisi_2026.docx",
+      "sha256": "c44bb0a222dc873458dba6d2b31761818e3acb7d1b72e47b54b67dccdf1ab0ec"
+    },
+    "pdf": {
+      "file": "PAMUKAT_-_Edisi_2026.pdf",
+      "sha256": "8b369216e7980f440ea0ed444c86ef6b1bbe80e37fbfe87010a291277612f2f0"
+    },
+    "extraction": "scripts/pamukat/extract_pamukat.py (teks dari PDF via pdftotext -layout; foto + teks Arab dari .docx)"
+  },
+  "category": {
+    "name": "PAMUKAT 2026",
+    "slug": "pamukat-2026",
+    "description": "Panduan Materi Ujian Tingkat Tapak Suci, Materi Siswa Dasar Satu – Dasar Empat, Edisi Kedua – 2026. Seluruh materi berstatus DRAFT dan menunggu review pemilik sebelum diterbitkan."
+  },
+  "notes": [
+    "Teks disalin apa adanya dari sumber; ejaan/tipografi sumber dipertahankan (mis. 'Rasullah', 'kebeanaran', 'lembagalembaga', 'menpergiat', 'mrnumbuhkan', 'senbjata', 'berakhidah', 'Mukatamar', 'Kholifah', 'dishaf', 'lakilaki', 'pertauran'). Jangan 'memperbaiki' diam-diam; koreksi hanya atas persetujuan pemilik.",
+    "Isi bagian Rasulullah memuat pernyataan yang perlu verifikasi pemilik sebelum diterbitkan (mis. 'Rasullah menikah pada usia 15 tahun', 'Al Qur'an dishaf dan dibukukan oleh ... Ustman Bin Affan', '6666 Ayat', urutan pengasuhan Halimah Tusa'diah vs paman). Disalin apa adanya, tidak dikoreksi di sini.",
+    "Teks Arab Doa Pembuka/Penutup di kedua file sumber sudah rusak/garbled (mis. 'الشَّيْطَانِ الرَّحِيمِ', akhir kalimat terpotong 'ورزقني فهم ا'). Diambil versi .docx (lebih utuh daripada hasil pdftotext yang mengacak urutan huruf RTL). Wajib dikoreksi pemilik sebelum diterbitkan.",
+    "Daftar Isi .docx rusak untuk bagian E ('E.' diikuti '1.' '2.' '3.' tanpa teks); isi bab E sendiri lengkap di badan buku dan dipakai di sini.",
+    "Buku mencantumkan 'Siswa Dasar (Kuning polos)' pada Tingkatan Sabuk; klasifikasi website hanya mengenal Siswa Satu-Empat (D-005). Tidak dibuat level baru; teks dipertahankan apa adanya di materi Lambang dan Tingkatan Sabuk.",
+    "Baris tunggal 's' dan butir bernomor '6) s' di PDF hal. 13 (bagian Tingkatan Sabuk) adalah artefak layout dan tidak dimasukkan.",
+    "Caption 'Kuda-kuda 1/2' di PDF terdiri dari dua baris ('(Kuda-kuda 1)' di atas foto, 'Kuda-kuda dua garis sempit' di bawahnya); digabung dengan '—' pada label lampiran."
+  ],
+  "materials": [
+    {
+      "slug": "pamukat-2026-kata-pengantar",
+      "title": "Kata Pengantar — PAMUKAT Edisi 2026",
+      "body": "Assalamualaikum warahmatullahi wabarakatuh, dan salam hangat serta sejahtera bagi kita semua. Dengan penuh rasa syukur yang dalam, kami menghadapkan diri kepada Allah SWT yang telah melimpahkan nikmat kesehatan, kekuatan, dan hikmah-Nya, sehingga karya yang berjudul Panduan Materi Ujian Tingkat TAPAK SUCI (PAMUKAT) ini dapat terselesaikan dengan lancar. Proses penyusunan tidaklah mudah, namun dukungan dari berbagai pihak telah menjadi kekuatan utama yang membawa kita sampai pada tahap akhir.\n\nKami ingin mengucapkan terima kasih yang sebesar-besarnya kepada Bapak Edi Yusup, S.Pd., Pmdy., selaku pembina yang telah memberikan bimbingan, arahan, dan masukan berharga selama penyusunan panduan ini. Selain itu, kami berterima kasih kepada teman-teman sejawat dan seluruh pihak yang telah berbagi ilmu, waktu, serta data penting dalam berbagai tahapan penyusunan.\n\nSemoga PAMUKAT ini tidak hanya menjadi wujud panduan praktis untuk menghadapi ujian tingkat Tapak Suci, tetapi juga dapat memberikan kontribusi nyata bagi penguatan pemahaman ilmu pengetahuan serta nilai-nilai yang terkandung dalam ajaran Tapak Suci. Kami berharap panduan ini menjadi sumber informasi dan inspirasi bagi setiap peserta ujian yang bermaksud mendalami materi terkait. Kritik dan saran yang membangun sangat kami nantikan untuk perbaikan di masa mendatang.\n\nWassalamualaikum warahmatullahi wabarakatu.",
+      "target_levels": [
+        "siswa_1",
+        "siswa_2",
+        "siswa_3",
+        "siswa_4"
+      ],
+      "is_required": false,
+      "status": "draft",
+      "attachments": []
+    },
+    {
+      "slug": "pamukat-2026-ikrar-dan-motto",
+      "title": "Ikrar Siswa/Anggota Tapak Suci Putera Muhammadiyah dan Motto",
+      "body": "1. Setia menjalankan ibadah dengan ikhlas karena allah.\n\n2. Mengabdi kepada Allah, berbakti kepada bangsa dan negara, serta membela keadilan dan kebeanaran.\n\n3. Menjauhkan diri dari perangai dan tingkah laku yang tercela.\n\n4. Mencari perdamaian dan kasih sayang, serta menjauhi perselisihan dan permusuhan.\n\n5. Patuh dan taat pada pertauran-peraturan serta percaya pada kebijakan pimpinan.\n\n6. Dengan IMAN Dan AKHLAK Saya Menjadi KUAT, Tanpa IMAN Dan AKHLAK Saya Menjadi LEMAH.\n\nMOTTO TAPAK SUCI PUTERA MUHAMMADIYAH\n\n“Dengan Iman Dan Akhlak Saya Menjadi Kuat,Tanpa Iman Dan Akhlak Saya Menjadi Lemah”",
+      "target_levels": [
+        "siswa_1",
+        "siswa_2",
+        "siswa_3",
+        "siswa_4"
+      ],
+      "is_required": false,
+      "status": "draft",
+      "attachments": []
+    },
+    {
+      "slug": "pamukat-2026-keislaman-rasulullah",
+      "title": "Keislaman: Rasulullah",
+      "body": "Rasullah pembawa risalah Islam, Islam dalam pengertian berasal dari Ad – Dinul Islam yang berarti “Agama Keselamatan” atau “Pembawa kehidupan yang selamat”. Pembawa risalah ini adalah seorang Nabi atau Rasul yang terlahir pada tanggal 12 Rabiul Awal, Tahun Gajah, di kota Mekah pada zaman jahilliyah, bernama Nabi Muhammad SAW.\n\nBeliau sejak dilahirkan dari seorang ibu bernama Siti Aminah dan bapak bernama Abdullah. Semasa hidupnya beliau diasuh dan dibesarkan oleh kakeknya selama dua tahun yang bernama Abdul Muthalib, beliu memiliki seorang paman yang bernama Abu Tholib.\n\nSejak kecil Rasullah mendapatkan gelar Al – Amiin yang berarti dapat dipercaya. Selain itu beliu memiliki sifat-sifat terpuji lainnya, yang diantaranya adalah:\n\n• Siddiq : Benar\n\n• Amanah : Dapat Dipercaya\n\n• Fathonah : Cerdas\n\n• Tabligh : Penyampai\n\nIbu nabi meninggal pada saat beliau berumur enam tahun, kemudian beliau diasuh oleh seorang hamba sahaya yang bernama Halimah Tusa’diah dan tinggal dipedesaan itu selama lima tahun. Usia delapan tahun beliau diasuh oleh pamannya sampai dewasa. Beliau diangkat menjadi Rasul pada usia 40 tahun dan mendapat wahyu pertama di Gua Hiro, tepatnya pada tanggal 17 Ramadhan yaitu surat Al – Alaq. Rasullah menikah pada usia 15 tahun dengan seorang janda bernama Siti Khodijah dan beliaulah wanita pertama yang mengakui kerasulan Nabi serta masuk islam. Rasullah menjadi Haji pada 8 Zulhijjah 10 Hijriah (7 Maret 632 Masehi). Keajaiban atau Mukjizat Nabi yang paling besar adalah Kitab Suci Al Qur’an yang terdiri dari 30 Juz, 114 surat, dan 6666 Ayat, diturunkan selama kurang lebih 22 tahun 2 bulan dan 22 hari.\n\nNabi wafat pada tanggal 12 Rabiul Awal tahun 11 Hijriyah atau tanggal 9 juli 632 Masehi pada usia 63 tahun. Selain Siti Khodijah, wanita pertama yang mengakui kerasulan Nabi dan Masuk Islam, ada juga lakilaki dewasa pertama dan anak kecil pertama yang mengakui kerasulan Nabi dan masuk islam yaitu Abu Bakar dan Ali bin Abi Tholib. Al Qur’an dishaf dan dibukukan oleh sahabat Nabi yang bernama Ustman Bin Affan. Yang terdiri dari dua bagian yaitu yang diturunkan di Mekkah dinamakan Surat Al – Makiyyah dan yang diturunkan di Madinah dinamakan Surat Al – Madaniyah. Dalam masa perjuangan dakwahnya, Nabi dibantu oleh sahabat – sahabatnya yang dikenal sebagai Kholifah, diantaranya:\n\n• Abu Bakar Assidiq\n\n• Umar Bin Khotob\n\n• Utsman Bin Affan\n\n• Ali Bin Abi Tholib",
+      "target_levels": [
+        "siswa_1",
+        "siswa_2",
+        "siswa_3",
+        "siswa_4"
+      ],
+      "is_required": false,
+      "status": "draft",
+      "attachments": []
+    },
+    {
+      "slug": "pamukat-2026-keislaman-hukum-dan-ketetapan-islam",
+      "title": "Keislaman: Hukum dan Ketetapan Islam",
+      "body": "Dalam Islam ada dua hukum yang pasti dan sudah menjadi ketentuan yang dijadikan pedoman hidup yaitu Al-Qur’an dan As – sunah (Al Hadits), perbedaan keduanya adalah:\n\n• Al - Qur’an adalah firman Allah SWT yang telah baku dan pasti ketentuannya dan tidak dapat dirubah.\n\n• Al Hadits adalah sikap dan tingkah laku Nabi yang dijadikan contoh untuk kehidupan umatnya.\n\nIslam menentang keras terhadap sikap yang dilakukan tanpa adanya contoh dan ketentuan yang diberikan oleh hukum Allah SWT dan Sunnah Nabi Muhammad SAW, karena hal yang demikian dinamakan Bid’ah, satu hal lagi yang bertentang keras dengan islam adalah sikap menyekutukan Allah SWT yang disebut dengan Kemusryikan, orang yang berbuat demikian dinamakan orang yang Murtad.",
+      "target_levels": [
+        "siswa_1",
+        "siswa_2",
+        "siswa_3",
+        "siswa_4"
+      ],
+      "is_required": false,
+      "status": "draft",
+      "attachments": []
+    },
+    {
+      "slug": "pamukat-2026-keorganisasian-muhammadiyah",
+      "title": "Keorganisasian: Organisasi Muhammadiyah",
+      "body": "a. Pengertian Muhammadiyah\n\nSecara bahasa, terdiri dari 2 kata yaitu “Muhammad” artinya Nabi Muhammad dan “iyah” Artinya Pengikut. Arti secara keseluruhan menurut bahasa yakni pengikut Nabi Muhammad SAW, yang dalam kehidupannya berpegang pada hukum Allah SWT serta mengikuti contoh Rasullah (Al Hadist).\n\nMenurut istilah, Muhammadiyah adalah suatu badan persyarikatan yang berasaskan Islam bersumber pada Al-qur’an dan As-sunnah.\n\nb. Sejarah Dan Organisasi Muhamadiyah\n\nMuhamadiyah didirikan di Yogyakarta pada 8 Zulhijah 1330 Hijriyah bertepatan dengan 18 November 1912 Masehi. Oleh seorang tokoh Islam bernama KH. Ahmad Dahlan. Maksud dan tujuan Muhammadiyah adalah gerakan dakwah Amar Ma’ruf Nahi Mungkar, menegakan dan menjujung tinggi agama Islam sehingga terwujud masyarakat utama yang adil dan makmur yang diridhoi Allah SWT.\n\nDalam pergerakannya, Muhammadiyah dibantu oleh lembagalembaga yang disebut majelis, diantaranya :\n\n• Majelis Tabligh, yang bergerak dibidang dakwah Islam melalui berbagai metode dan alat sarana termasuk pelayana lain yang menyangkut masalah-masalah dakwah.\n\n• Majelis pendidikan dan kebudayaan, amal usahanya pembaharuan serta memperluas ilmu pengetahua teknologi dan penelitian menurut tuntunan Islam.\n\n• Majelis Kesejahteraan Umum (MKU), bergerak dalam bidang pelayanan, pertolongan, dan kesejahteraan masyarakat.\n\n• Majelis Tarjih, bertugas menpergiat dan memperdalam penyelidikan ilmu agama Islam untuk mendapatkan kemurnian dan kebenarannya.\n\n• Majelis Pustaka, mrnumbuhkan dan melayani kesadaran tentang kepentingan bidang pustaka dan pengembangan ilmu-ilmu Islam dan ilmu pengetahuan sebagai usaha untuk mencerdaskan bangsa yang menjadi objek dakwah Islam serta sasaran pembinaan warga menuju tujuan yang ingin dicapai.\n\n• Majelis Wakaf dan Keharta Bendaan, melayani pergerakan dan memelihara perwakafwan Umat Islam serta benda – benda wakaf agar dapat diambil manfaatnya untuk kepentingan umat.\n\nDalam pergerakannya Muhammadiyah disebut sebagai induk persyarikatan dari organisasi maka secara otomatis dalam pergerakannya juga dibantu oleh organisasi yang berada dibawah naungannya yang disebut organisasi otonom, yaitu :\n\n• Aissyah, beranggotakan orang-orang Muhammadiyah ibu-ibunya saja.\n\n• Nassyiatul Aissiyah (NA), beranggotakan aktivitas muda putri Muhammadiyah.\n\n• Pemuda Muhammadiyah, beranggotakan pemuda.\n\n• Ikatan Remaja Muhammadiyah (IRM), beranggotakan pelajar Muhammadiyah.\n\n• Ikatan Mahasiswa Muhammadiyah (IMM), beranggotakan mahasiswa dan mahasiswi Muhammadiyah.\n\n• Tapak Suci, beranggotakan semua aktivis yang menekuni bidang beladiri baik olahraga maupun seni.\n\nPimpinan Muhammadiyah pertama adalah KH. Ahmad Dahlan dan telah mendapat pergantian setiap tahun sekali melalui Muktamar Muhammadiyah, dan pada Muktamar ke 48 (2022) di Solo telah terpilih Dr. Haedar Nashir, M.Si. Setiap anggota Muhammadiyah harus memilih Nomor Baku Muhammadiyah (NBM).",
+      "target_levels": [
+        "siswa_1",
+        "siswa_2",
+        "siswa_3",
+        "siswa_4"
+      ],
+      "is_required": false,
+      "status": "draft",
+      "attachments": []
+    },
+    {
+      "slug": "pamukat-2026-keorganisasian-tapak-suci",
+      "title": "Keorganisasian: Organisasi Tapak Suci",
+      "body": "Berikut adalah keterangan mengenai organisasi Tapak Suci :\n\na. Sejarah Singkat Tapak Suci\n\nBermula pada beberapa nama perguruan, diantaranya :\n\n• Banjaran, berasal dari Banjar Negara pimpinan KH. Busar Syuhada.\n\n• Cikauman dipimpin oleh kakak beradik yaitu M. Wahid dan A. Dimiati.\n\n• Seranoman (Cikauman Utara) dipimpin oleh M. Syamsudin.\n\n• Kasegu, perguruan ini diberi nama sesuai dengan nama senbjata khas Tapak Suci, sekarang berbentuk atau berlapal Muhammad yang diciptakan oleh pendekar Moch Barie Irsad.\n\nTapak Suci berdiri atas dasar perjuangan tokoh – tokoh diatas yang diprakasai oleh M. Wahid dan A. Dimiati, mereka ini adalah murid dari guru besar KH. Busra Syuhada, hal ini disetujui oleh kalangan pendekar Islam sehingga pada 10 Rabiul Awal 1383 Hijriyah bertepatan dengan 31 Juli 1963 Masehi diresmikanlah Tapak Suci sebagai perguruan olahraga seni bela diri yang berasaskan Islam.\n\nb. Tujuan Tapak Suci\n\nMemberikan pelajaran dan bimbingan pencak silat sebagai budaya bangsa yang bermoral serta membersihkan pencak silat dari pengaruh ilmu-ilmu sesat yang diwarnai dengan syirik, bid’ah, tahayul dan khufarat juga sebagai pelopor dan pelangsunngan amal usaha persyarikatan Muhammadiyah.\n\nc. Sifat dan Keperibadian Tapak Suci\n\nTapak Suci berakhidah Islam bersumber pada Al-qur’an dan As – sunnah berjiwa persaudaraan berada dibawah naungan persyarikatan Muhammadiyah sebagai organisasi otonom. Muqodimah Tapak Suci terdapat dalam Surat Al-Anfal ayat 60 yang berbunyi :\n\nd. Maksud Dan Tujuan Tapak Suci\n\n• Mendidiki serta membina ketangkasan dan keterampilan pencak silat bela diri Indonesia.\n\n• Memelihara kemurnian pencak silat agar sesuai dan tidak menyimpang dari ajaran Islam sebagai budaya bangsa yang luhur dan bermoral.\n\n• Melalui bela diri menggembirakan dan mengamalkan dakwah Amar Ma’ruf Nahi Mungkar dalam mempertimbangkan ketahan nasional.\n\n• Pelopor pelangsungan pergerakan amal usaha persyarikatan Muhammadiyah.\n\ne. Tokoh-Tokoh yang menjadi Tim Pembentukan Perguruan Tapak Suci\n\nNama perguruan : M. Barie Irsjad, M. Rustam Djunbad, dan Moh. Djakfal Kusuma\n\nPenyusun AD dan ART : M. Rustam Djunbad\n\nDoa dan Ikrar : H. Djamawi Hadikusuma\n\nLambang Perguruan : M. Fahmi Iskhom\n\nLambang Anggota : Suharto Suja\n\nLambang Kosegu : Ajib Hamzah\n\nBentuk dan Warna Pakaian : Zundar Wiesman dan Anis Susanto\n\nf. Doa Pembuka Tapak Suci\n\nأعُوذُ باِللهِ مِنَ الشَّيْطَانِ الرَّحِيمِ بسْمِ اللهِ الرَّحْمَنِ الرَّحِي أشهد أن لا إله إلا الله وأشَْهَدُ أنََّ مُحَمَّدًا رَسُولُ الله رضِتُ با الله ربا وبالإسلام ديناَ وَبِمُحَمَّدِ نَبيِاَ\n\nوَرَسُولاً رَ بِ زِدْنِي عِلْمًا ورزقني فهم ا\n\nArtinya:\n\n“Aku berlindung kepada Allah dari setan yang terkutuk, dengan nama Allah yang maha pengasih lagi maha penyayang, Aku bersaksi tiada tuhan selain Allah dan aku bersaksi bahwa nabi Muhammad adalah utusan Allah. Saya telah rida Allah tuhanku dan saya telah ridha islam menjadi agamaku, dan saya telah ridha Muhammad itu adalah seorang nabi dan rasul, ya Allah, tambahkanlah ilmuku dan tinggikanlah kecerdasan (Faham) ku.”\n\ng. Doa Penutup Tapak Suci\n\nبسْمِ اللهِ الرَّحْمَنِ الرَّحِي اللَّهُمَّ أرَِناَ الْحَقَّ حَقاًّ وَارْزُقْناَ اتبَّاَعَهُ وَأرَِناَ الباَطِل باَطِلاً\n\nوَارْزُقْناَ اجْتِناَبَ هُ\n\nArtinya:\n\n“Dengan nama Allah yang maha pengasih lagi maha penyayang. Ya Allah tampakanlah kepada hamba, bahwa (barang) yang haq (benar) akan tetap benar. Dan anugrahkanlah kepada hamba kekuatan untuk mengamalkannya.\n\nDan tampakanlah kepada hamba, bahwa (barang) yang bathil akan tetap buruk. Dan berikanlah kepada hamba kekuatan untuk meninggalkannya. Ya allah, kabulkanlah permohonan hamba. Tiada daya dan upaya kecuali dengan kekuatan Allah.”\n\nh. Keanggotaan tapak Suci\n\nTerdiri dari Siswa, Anggota Penuh dan Anggota Kehormatan, yaitu:\n\n• Siswa : yang dapat diterima menjadi siswa adalah anak-anak, remaja, dewasa putra dan putri beragama Islam.\n\n• Anggota Penuh : Terdiri dari Kader, Pendekar dan Pimpinan Tapak suci yang telah memenuhi persyaratan keanggotaan yang telah diatur dalam anggaran dasar rumah tangga.\n\n• Anggota Kehormatan : Anggota yang karena jabatannya, kedudukannya atau keahliannya diangkat oleh pimpinan pusat Tapak Suci dengan surat ketetapan.\n\ni. Permusyawaratan\n\n• Mukatamar adalah musyawarah tertinggi Tapak Suci yang diadakan 5 tahun sekali.\n\n• Tanwir adalah musyawarah tertinggi dibawah muktamar yang di adakan menurut kebutuhan.\n\n• Rapat Kerja Nasional (RAKERNAS) merupakan rapat kerja bidang tertentu yang diadakan atas undangan pimpinan pusat.\n\n• Musyawarah Wilayah (MUSWIL) adalah musyawarah tingkat wilayah yang diadakan oleh pimpinan wilayah Tapak Suci.\n\n• Rapat Kerja Wilayah (RAKERWIL) merupakan rapat kerja bidang tertentu yang diadakan atas undangan pimpinan wilayah.\n\n• Musyawarah Daerah (MUSDA) adalah musyawarah yang dilakukan oleh pimpinan daerah.\n\n• Rapat Kerja Daerah (RAKERDA) adalah rapat kerja bidang tertentu diadakan atas undangan pimpinan daerah.\n\nj. Struktur Organisasi Tapak Suci\n\n• Majelis Pertimbangan Organisasi (MPO yang diangkat dan disahkan oleh Tanwir)\n\n• Pimpinan Pusat Tapak Suci adalah pimpinan tertinggi berkedudukan di negara atau ibukota.\n\n• Pimpinan Wilayah berkedudukan di provinsi daerah tingkat 1.\n\n• Pimpinan Daerah berkedudukan di setiap Kabupaten atau kota Madya.\n\n• Pimpinan Cabang disetiap unit-unit yang berada dalam lingkup Kabupaten.",
+      "target_levels": [
+        "siswa_1",
+        "siswa_2",
+        "siswa_3",
+        "siswa_4"
+      ],
+      "is_required": false,
+      "status": "draft",
+      "attachments": []
+    },
+    {
+      "slug": "pamukat-2026-lambang-dan-tingkatan-sabuk",
+      "title": "Lambang dan Tingkatan Sabuk Tapak Suci",
+      "body": "Bentuk Bulat : Bertekad Bulat\n\nBerdasar Biru : Keagungan\n\nBertepi Hitam : Kekal & Abadi (Sifat Allah)\n\nBunga Mawar : Keharuman\n\nWarna Merah : Keberanian\n\nDaun Kelopak : Kesempurnaan\n\nBunga Melati Putih : Kesucian\n\nJumlah Sebelas : Rukun Islam & Rukun Iman\n\nTangan Kanan : Keutamaan\n\nTangan Terbuka : Kejujuran\n\nBerjari Rapat : Keeratan\n\nIbu Jari Menekuk : Kerendahan Hati\n\nSinar Matahari : Putera Muhammadiyah\n\n• Tingkat Siswa\n\n1) Siswa Dasar (Kuning polos)\n\n2) Siswa Satu (kuning melati coklat 1)\n\n3) Siswa Dua (Kuning Melati coklat 2)\n\n4) Siswa Tiga (Kuning Melati coklat 3)\n\n5) Siswa Empat (Kuning Melati coklat 4)\n\n• Tingkat Kader\n\n1) Kader Dasar (Biru Polos)\n\n2) Kader Muda (Biru Melati Merah 1)\n\n3) Kader Madya (Biru Melati Merah 2)\n\n4) Kader Kepala (Biru Melati Merah 3)\n\n5) Kader Utama (Biru Melati Merah 4)\n\n• Tingkat Pendekar\n\n1) Pendekar Muda (Hitam Melati Merah 1)\n\n2) Pendekar Madya (Hitam Melati Merah 2)\n\n3) Pendekar Kepala (Hitam Melati Merah 3)\n\n4) Pendekar Utama (Hitam Melati Merah 4)\n\n5) Pendekar Besar (Hitam Melati Merah 5)",
+      "target_levels": [
+        "siswa_1",
+        "siswa_2",
+        "siswa_3",
+        "siswa_4"
+      ],
+      "is_required": false,
+      "status": "draft",
+      "attachments": []
+    },
+    {
+      "slug": "pamukat-2026-jurus-dasar",
+      "title": "Jurus Dasar Tapak Suci",
+      "body": "1. Salam Nasional\n\n2. Kuda-Kuda Dasar (Kuda-Kuda 1-6)\n\na. Bentuk Kuda-Kuda Sempit\n\nb. Bentuk Kuda-Kuda Lebar\n\nc. Bentuk Kuda-Kuda Satu Kaki\n\nd. Bentuk Kuda-Kuda Lipat\n\n3. Perubahan Bentuk Kuda-Kuda\n\na. Kuda-Kuda Berat Badan Atas\n\nb. Kuda-Kuda Berat Badan Bawah\n\nc. Kuda-Kuda Berat Badan Tengah\n\nd. Kuda-Kuda Berat Badan Depan\n\ne. Kuda-Kuda Berat Badan Belakang\n\n4. Sikap Pasang\n\na. Sikap Pasang Kelit\n\nb. Sikap Pasang Slewah\n\n5. Kuda-Kuda Balik\n\na. Kuda-Kuda Balik 1,2,3,4.\n\n6. Jurus Katak\n\na. Katak Pelempar Tubuh\n\nb. Katak Kembar\n\nc. Bandulan Katak\n\n7. Jurus Mawar\n\na. Mawar Mekar\n\nb. Mawar Layu\n\n8. Jurus Naga\n\na. Tandukan Naga\n\nb. Tandukan Naga Jantan\n\nc. Tandukan Naga Kembar\n\nd. Naga Terbang Dari Luar Kedalam\n\ne. Naga Terbang Dari Dalam Keluar\n\n9. Jurus Lembu\n\na. Lembu Dari Luar Kedalam\n\nb. Lembu Dari Dalam Keluar\n\nc. Lembu Dari Atas Kebawah\n\nd. Lembu Dari Bawah Keatas\n\n10. Jurus Rajawali\n\na. Rajawali Membuka Sayap\n\nb. Rajawali Membentang Sayap\n\nc. Rajawali Menutup Sayap\n\nd. Rajawali Mengibas Sayap\n\n11. Jurus Ikan\n\na. Ikan Menjulang Ke Angkasa\n\nb. Ikan Menggoyang Sirip\n\nc. Ikan Menerjang Sarang\n\n12. Jurus Harimau\n\na. Harimau Membuka Jalan 1\n\nb. Harimau Membuka Jalan 2\n\n13. Hindaran\n\na. Tangkai Mawar Layu Tertiup Angin\n\nb. Rajawali Terbang\n\n14. Cara Melangkah\n\na. Langkah Maju Dan Mundur\n\nb. Langkah Geser Maju Dan Mundur\n\nc. Langkah Geser Dalam Dan Luar\n\nd. Langkah Dedet Maju Dan Mundur\n\ne. Langkah Dedet Dalam Dan Luar",
+      "target_levels": [
+        "siswa_1",
+        "siswa_2",
+        "siswa_3",
+        "siswa_4"
+      ],
+      "is_required": false,
+      "status": "draft",
+      "attachments": []
+    },
+    {
+      "slug": "pamukat-2026-dasar-satu",
+      "title": "Jurus-Jurus Siswa Dasar Satu",
+      "body": "1. Pola Langkah\n\na. Langkah Ingsut\n\nb. Langkah Lipat\n\nc. Langkah Putar\n\nd. Langkah Dedet\n\ne. Langkah Geser 1&2\n\nf. Meloncat\n\ng. Langkah Pola 3\n\n2. Tangkapan\n\na. Mawar Mekar Menyongsong Matahari\n\nb. Belitan Tangkai Mawar\n\n3. Hindaran\n\na. Harimau Lapar Meliuk Diri\n\nb. Roll Depan & Belakang\n\n4. Cara Jatuh\n\na. Harimau Tidur (Samping Kanan & Kiri)\n\nb. Jatuhan Depan\n\nc. Jatuhan Belakang\n\n5. Sikap Pasang Awal Jurus\n\na. Katak\n\nb. Naga\n\nc. Merpati\n\nd. Mawar\n\ne. Ikan\n\nf. Harimau\n\ng. Rajawali\n\nh. Lembu\n\n6. Jurus Dasar\n\na. Merpati Mengibas Sayap\n\nb. Merpati Menggoyang Ekor\n\nc. Pagutan Merpati\n\nd. Pagutan Naga\n\ne. Harimau Menutup Jalan\n\nf. Harimau Menggoyang Ekor\n\ng. Sabetan Ikan Terbang\n\nh. Sambaran Naga\n\ni. Sambaran Merpati\n\n7. Kelompok Jurus Dasar\n\na. Rangkaian Gerak Katak\n\nb. Rangkaian Gerak Naga\n\nc. Rangkaian Gerak Mawar Mekar\n\nd. Rangkaian Gerak Mawar Layu\n\ne. Rangkaian Gerak Ikan Menjulanng Ke Angkasa\n\nf. Rangkaian Gerak Ikan Menggoyang Sirip\n\ng. Rangkaian Gerak Menerjang Sarang\n\nh. Rangkaian Gerak Kombinasi\n\n8. Pola Langkah\n\na. Pola Langkah 14 Titik Hadap\n\nb. Pola Langkah Segitiga\n\nc. Pola Langkah Segiempat\n\nd. Pola Langkah Paku-Paku",
+      "target_levels": [
+        "siswa_1"
+      ],
+      "is_required": false,
+      "status": "draft",
+      "attachments": []
+    },
+    {
+      "slug": "pamukat-2026-dasar-dua",
+      "title": "Jurus-Jurus Siswa Dasar Dua",
+      "body": "1. Jurus Dasar\n\na. Tapukan Naga\n\nb. Tajian Naga\n\nc. Benturan Harimau\n\nd. Tapukan Harimau\n\ne. Kibasan Harimau\n\n2. TakeDown (Menjatuhkan Lawan)\n\na. Terkaman Harimau\n\nb. Circle\n\nc. Guntingan\n\n3. Dasar Senjata Toya\n\na. Cara Memegang Toya\n\nb. Sikap Pasang Toya\n\nc. Tangkisan Toya\n\nd. Serangan Toya\n\ne. Putaran Toya\n\n4. Kelompok Jurus Dasar\n\na. Rangkaian Gerak Merpati\n\nb. Rangkaian Gerak Naga\n\nc. Rangkaian Gerak Lembu\n\nd. Rangkaian Gerak Harimau Membuka Jalan\n\ne. Rangkaian Gerak Harimau Menutup Jalan\n\nf. Rangkaian Gerak Benturan Harimau\n\n5. Jurus Nasional\n\na. Katak\n\nb. Naga\n\nc. Ikan\n\nd. Mawar",
+      "target_levels": [
+        "siswa_2"
+      ],
+      "is_required": false,
+      "status": "draft",
+      "attachments": []
+    },
+    {
+      "slug": "pamukat-2026-dasar-tiga",
+      "title": "Jurus-Jurus Siswa Dasar Tiga",
+      "body": "1. Jurus Nasional\n\na. Rajawali\n\nb. Lembu\n\n2. Dasar Senjata Golok\n\na. Cara Memegang Golok\n\nb. Bentuk Serangan Golok\n\nc. Bentuk Tangkisan Golok\n\nd. Sikap Pasang Golok\n\n3. Aplikasi Teknik Beladiri (Kuncian)\n\na. Kuncian Jari\n\nb. Kuncian Jempol\n\nc. Kuncian Pergelangan Tangan\n\nd. Kuncian Siku\n\ne. Kuncian Bahu\n\n4. Permainan Senjata Golok",
+      "target_levels": [
+        "siswa_3"
+      ],
+      "is_required": false,
+      "status": "draft",
+      "attachments": []
+    },
+    {
+      "slug": "pamukat-2026-dasar-empat",
+      "title": "Jurus-Jurus Siswa Dasar Empat",
+      "body": "1. Jurus Nasional\n\na. Harimau\n\nb. Merpati\n\n2. Aplikasi Teknik Beladiri\n\na. Pelepasan Tangan Kosong\n\nb. Pelucutan Senjata (Disarm)\n\n1) Serangan Tusukan (Tandukan Naga)\n\n2) Serangan Tebasan Kedalam (Naga Terbang Dari Sisi Dalam)\n\n3) Serangan Tebasan Keluar (Naga Terbang Dari Sisi Luar)\n\n4) Serangan Menikam Dari Atas\n\n3. Karya Tulis Ilmiah\n\na. Membahas Tentang Keilmuan Tapak Suci.",
+      "target_levels": [
+        "siswa_4"
+      ],
+      "is_required": false,
+      "status": "draft",
+      "attachments": []
+    },
+    {
+      "slug": "pamukat-2026-tampilan-gerak",
+      "title": "Tampilan Gerak dan Jurus Dasar",
+      "body": "TAMPILAN GERAK DAN JURUS DASAR\n\n1. Kaidah\nHormat Perguruan\nSikap Mawar/Tapak Suci\n\n2. Kuda – Kuda Dasar\nKuda-kuda 1 — Kuda-kuda dua garis sempit\nKuda-kuda 2 — Kuda-kuda dua garis lebar\nKuda-kuda (3) Segaris Menghadap\nKuda-kuda (3) Segaris Menghadap (Tampak samping)\nKuda-kuda (4) Segaris Kedepan\nKuda-kuda (5) Satu Kaki\nKuda-kuda (6) Lipat\n\n3. Katak\nKatak Pelempar Tubuh\nKatak Pelempar Tubuh (Tampak Samping)\nKatak Kembar\nBandulan Katak\n\n4. Mawar\nMawar Mekar\nMawar Layu\n\n5. Naga\nTandukan Naga\nTandukan Naga Jantan\nNaga Terbang Dari Dalam Keluar\nNaga Terbang Dari Luar Ke Dalam\nSambaran Naga\nTandukan Naga Kembar\n\n6. Lembu\nLembu Dari Bawah Keatas\nLembu Dari Atas Kebawah\nLembu Dari Dalam Keluar\nLembu Dari Luar Kedalam\n\n7. Rajawali\nRajawali Membuka Sayap\nRajawali Menutup Sayap\nRajawali Mengibas Sayap\nRajawali Membentang Sayap\n\n8. Merpati\nMerpati Mengibas Sayap\nPagutan Merpati\nMerpati Mengibas Ekor\nSambaran Merpati\nPagutan Merpati (Tampak Samping)\n\n9. Ikan\nIkan Menggoyang Sirip\nIkan Menerjang Sarang\nIkan Menjulang Ke Angkasa\n\n10. Harimau\nHarimau Membuka Jalan\n\n11. Sikap Pasang\nSikap Pasang Kelit\nSikap Pasang Slewah",
+      "target_levels": [
+        "siswa_1",
+        "siswa_2",
+        "siswa_3",
+        "siswa_4"
+      ],
+      "is_required": false,
+      "status": "draft",
+      "attachments": [
+        {
+          "file": "01-hormat-perguruan.jpg",
+          "label": "Hormat Perguruan",
+          "sort_order": 1,
+          "source_media": "image5.jpg",
+          "sha256": "65ca585ad355ef497eb807209b0f20e603b778f31153217dca03750fd4133a1e"
+        },
+        {
+          "file": "02-sikap-mawar-tapak-suci.jpg",
+          "label": "Sikap Mawar/Tapak Suci",
+          "sort_order": 2,
+          "source_media": "image6.jpg",
+          "sha256": "b4112321c55de448eedfaa1fd314aa427e02ddeef4eb115b1d1c9d02f07e4a11"
+        },
+        {
+          "file": "03-kuda-kuda-1-kuda-kuda-dua-garis-sempit.jpg",
+          "label": "Kuda-kuda 1 — Kuda-kuda dua garis sempit",
+          "sort_order": 3,
+          "source_media": "image7.jpg",
+          "sha256": "2c398882aa2a1c68e5ca7c5700f1e03f991b78bcc1dfecb8c569192cdd6722cc"
+        },
+        {
+          "file": "04-kuda-kuda-2-kuda-kuda-dua-garis-lebar.jpg",
+          "label": "Kuda-kuda 2 — Kuda-kuda dua garis lebar",
+          "sort_order": 4,
+          "source_media": "image8.jpg",
+          "sha256": "1d431cf601a855d2c80e17e6ba6ba5050a4a9b53423b702f3cf60e2dd800cd36"
+        },
+        {
+          "file": "05-kuda-kuda-3-segaris-menghadap.jpg",
+          "label": "Kuda-kuda (3) Segaris Menghadap",
+          "sort_order": 5,
+          "source_media": "image9.jpg",
+          "sha256": "c100beba3725d67835bc3fdd2e847d5ced23193404b47b97c6fbf9036fb71b18"
+        },
+        {
+          "file": "06-kuda-kuda-3-segaris-menghadap-tampak-samping.jpg",
+          "label": "Kuda-kuda (3) Segaris Menghadap (Tampak samping)",
+          "sort_order": 6,
+          "source_media": "image10.jpg",
+          "sha256": "69066ef307ed95e7ccdec8e9463fef2cbd748ac2536369622464845d56e26efb"
+        },
+        {
+          "file": "07-kuda-kuda-4-segaris-kedepan.jpg",
+          "label": "Kuda-kuda (4) Segaris Kedepan",
+          "sort_order": 7,
+          "source_media": "image11.jpg",
+          "sha256": "f96c02e1134c9f3ac37034da766e2a630ccf7d2107cd6f2d8a2dec9b80244ffa"
+        },
+        {
+          "file": "08-kuda-kuda-5-satu-kaki.jpg",
+          "label": "Kuda-kuda (5) Satu Kaki",
+          "sort_order": 8,
+          "source_media": "image12.jpg",
+          "sha256": "737a44c94c04a465e6c8b7f73e589a94889db7475f83c16ce1da0f19f56fde16"
+        },
+        {
+          "file": "09-kuda-kuda-6-lipat.jpg",
+          "label": "Kuda-kuda (6) Lipat",
+          "sort_order": 9,
+          "source_media": "image13.jpg",
+          "sha256": "33ee0d48f8beccbeee066fabfe3952e4320a4e3387f44458de1620bda0785f72"
+        },
+        {
+          "file": "10-katak-pelempar-tubuh.jpg",
+          "label": "Katak Pelempar Tubuh",
+          "sort_order": 10,
+          "source_media": "image14.jpg",
+          "sha256": "51d71d7def053b2fdb38a89c5c67e8f1e1deedd5a523cdb20e906286a86c4e4d"
+        },
+        {
+          "file": "11-katak-pelempar-tubuh-tampak-samping.jpg",
+          "label": "Katak Pelempar Tubuh (Tampak Samping)",
+          "sort_order": 11,
+          "source_media": "image15.jpg",
+          "sha256": "f7793945595cd793d0e750561f3bec3e225d5eba56c867db67cf4244dde310e5"
+        },
+        {
+          "file": "12-katak-kembar.jpg",
+          "label": "Katak Kembar",
+          "sort_order": 12,
+          "source_media": "image16.jpg",
+          "sha256": "754d700a304a5b19cfbf8d48598638655da7913b1f75a12ccb7d801552a42a1d"
+        },
+        {
+          "file": "13-bandulan-katak.jpg",
+          "label": "Bandulan Katak",
+          "sort_order": 13,
+          "source_media": "image17.jpg",
+          "sha256": "9f30717f91ecbeb0fe871563f400636ba42561d146ac35a94ed9faf36e6d8ed1"
+        },
+        {
+          "file": "14-mawar-mekar.jpg",
+          "label": "Mawar Mekar",
+          "sort_order": 14,
+          "source_media": "image18.jpg",
+          "sha256": "b3cc33f34950cbd9c18b0e8eab279befb7f195e0431f0214826334f8383664d8"
+        },
+        {
+          "file": "15-mawar-layu.jpg",
+          "label": "Mawar Layu",
+          "sort_order": 15,
+          "source_media": "image19.jpg",
+          "sha256": "c40c10fea4cca87393a5b1d7e94ae9fe86000399d8d01e189624bb52b148ec7a"
+        },
+        {
+          "file": "16-tandukan-naga.jpg",
+          "label": "Tandukan Naga",
+          "sort_order": 16,
+          "source_media": "image20.jpg",
+          "sha256": "8472ee9072500ff14647f39d54b31b8f7b8f6152d2226b6a237e97b41825419b"
+        },
+        {
+          "file": "17-tandukan-naga-jantan.jpg",
+          "label": "Tandukan Naga Jantan",
+          "sort_order": 17,
+          "source_media": "image21.jpg",
+          "sha256": "6759f863d98ea97e885534b29ee301904e24606530d796b3610d15add911a064"
+        },
+        {
+          "file": "18-naga-terbang-dari-dalam-keluar.jpg",
+          "label": "Naga Terbang Dari Dalam Keluar",
+          "sort_order": 18,
+          "source_media": "image22.jpg",
+          "sha256": "4eab98e7894df016cde26a364dcf80fa8531b6963a4407a82ad0e92fc1ad9d34"
+        },
+        {
+          "file": "19-naga-terbang-dari-luar-ke-dalam.jpg",
+          "label": "Naga Terbang Dari Luar Ke Dalam",
+          "sort_order": 19,
+          "source_media": "image23.jpg",
+          "sha256": "b3c401272f244b48ee6422a1e947b472e2c0c651d0cc0a9a09a36d8145da5148"
+        },
+        {
+          "file": "20-sambaran-naga.jpg",
+          "label": "Sambaran Naga",
+          "sort_order": 20,
+          "source_media": "image24.jpg",
+          "sha256": "36222d97826838cf9a3cbc0ae228a2f13b9ffc564e460fb530f32146b37b360d"
+        },
+        {
+          "file": "21-tandukan-naga-kembar.jpg",
+          "label": "Tandukan Naga Kembar",
+          "sort_order": 21,
+          "source_media": "image25.jpg",
+          "sha256": "74432f7fec496657e9b2499be82c7f14a53812d0be254f119baaca8a3092f9ac"
+        },
+        {
+          "file": "22-lembu-dari-bawah-keatas.jpg",
+          "label": "Lembu Dari Bawah Keatas",
+          "sort_order": 22,
+          "source_media": "image26.jpg",
+          "sha256": "9f866fe3401c7285bd568dd6e21d4519fa76799dcdb882ee658daca6bd5080b2"
+        },
+        {
+          "file": "23-lembu-dari-atas-kebawah.jpg",
+          "label": "Lembu Dari Atas Kebawah",
+          "sort_order": 23,
+          "source_media": "image27.jpg",
+          "sha256": "612f087aa66f75ae6102bd26107a85b14b812dbc0267c5c55779ef2ee42a105e"
+        },
+        {
+          "file": "24-lembu-dari-dalam-keluar.jpg",
+          "label": "Lembu Dari Dalam Keluar",
+          "sort_order": 24,
+          "source_media": "image28.jpg",
+          "sha256": "2bc1a923d5aed374f69f249cdd1a66f9b23c4819815ae51198a1021df7e29baa"
+        },
+        {
+          "file": "25-lembu-dari-luar-kedalam.jpg",
+          "label": "Lembu Dari Luar Kedalam",
+          "sort_order": 25,
+          "source_media": "image29.jpg",
+          "sha256": "4f602718d85220f0b79e777168383086039465a804e763b3921c3d7309fce78c"
+        },
+        {
+          "file": "26-rajawali-membuka-sayap.jpg",
+          "label": "Rajawali Membuka Sayap",
+          "sort_order": 26,
+          "source_media": "image30.jpg",
+          "sha256": "7d19b5f507e41d82d8b07de8061fc1bc2ab672a42181e4c6ce12c8ee2eb0e16e"
+        },
+        {
+          "file": "27-rajawali-menutup-sayap.jpg",
+          "label": "Rajawali Menutup Sayap",
+          "sort_order": 27,
+          "source_media": "image31.jpg",
+          "sha256": "b3ba8c84497ea9ec0c6b95bf294e8b944f0196243040f816cfdc4fb726eaa34f"
+        },
+        {
+          "file": "28-rajawali-mengibas-sayap.jpg",
+          "label": "Rajawali Mengibas Sayap",
+          "sort_order": 28,
+          "source_media": "image32.jpg",
+          "sha256": "6ccb7298e54196d32c58280932750d7e601c17c33976e354b9eb7b9859b69508"
+        },
+        {
+          "file": "29-rajawali-membentang-sayap.jpg",
+          "label": "Rajawali Membentang Sayap",
+          "sort_order": 29,
+          "source_media": "image33.jpg",
+          "sha256": "aee116497888254296868b0e80c241947949d1f054f1250bee4e2a4b4cbd287f"
+        },
+        {
+          "file": "30-merpati-mengibas-sayap.jpg",
+          "label": "Merpati Mengibas Sayap",
+          "sort_order": 30,
+          "source_media": "image34.jpg",
+          "sha256": "d97f8654a5cfea658f97657ccd064d21c1876f23424daa321087cce4bcd7f273"
+        },
+        {
+          "file": "31-pagutan-merpati.jpg",
+          "label": "Pagutan Merpati",
+          "sort_order": 31,
+          "source_media": "image35.jpg",
+          "sha256": "759a96e0d95d5070af6717b5fe7de88df1a51c96c37877cc93833cbf39e3dc7b"
+        },
+        {
+          "file": "32-merpati-mengibas-ekor.jpg",
+          "label": "Merpati Mengibas Ekor",
+          "sort_order": 32,
+          "source_media": "image36.jpg",
+          "sha256": "92e8375d6958a5802b964c43d39139d332f73073c77a3fc4055313893e81df52"
+        },
+        {
+          "file": "33-sambaran-merpati.jpg",
+          "label": "Sambaran Merpati",
+          "sort_order": 33,
+          "source_media": "image37.jpg",
+          "sha256": "e114f3cb4e7a9dd5f610473b86ebd445726902a7ba6243d63f6b2cf85400abc5"
+        },
+        {
+          "file": "34-pagutan-merpati-tampak-samping.jpg",
+          "label": "Pagutan Merpati (Tampak Samping)",
+          "sort_order": 34,
+          "source_media": "image38.jpg",
+          "sha256": "1f2921d48af53d7858dd6beca6d97285e65e553287e11862c81f49d120224d11"
+        },
+        {
+          "file": "35-ikan-menggoyang-sirip.jpg",
+          "label": "Ikan Menggoyang Sirip",
+          "sort_order": 35,
+          "source_media": "image39.jpg",
+          "sha256": "0d5b3d5b377766711eee79eda6c358d582321e6345216793394c87bdd1cc032a"
+        },
+        {
+          "file": "36-ikan-menerjang-sarang.jpg",
+          "label": "Ikan Menerjang Sarang",
+          "sort_order": 36,
+          "source_media": "image40.jpg",
+          "sha256": "68599939e968e7d3b40aeb4903aac0a5f0794f5ea28cb5d46f5c88dc16b1a2fd"
+        },
+        {
+          "file": "37-ikan-menjulang-ke-angkasa.jpg",
+          "label": "Ikan Menjulang Ke Angkasa",
+          "sort_order": 37,
+          "source_media": "image41.jpg",
+          "sha256": "f71ce2744511cf385b02ad0aa89ac9210b894ca729b54083a4614f6b74103dab"
+        },
+        {
+          "file": "38-harimau-membuka-jalan.jpg",
+          "label": "Harimau Membuka Jalan",
+          "sort_order": 38,
+          "source_media": "image42.jpg",
+          "sha256": "5b41cb80882d14c46b18bf320d7e4efac9cd9573804ab9c3670744d896efabae"
+        },
+        {
+          "file": "39-sikap-pasang-kelit.jpg",
+          "label": "Sikap Pasang Kelit",
+          "sort_order": 39,
+          "source_media": "image43.jpg",
+          "sha256": "74fae44e5d06ee4c31b0f651ab8f7289702635da74d946614f8c6f2e72b7f8b5"
+        },
+        {
+          "file": "40-sikap-pasang-slewah.jpg",
+          "label": "Sikap Pasang Slewah",
+          "sort_order": 40,
+          "source_media": "image44.jpg",
+          "sha256": "9b48689791d05e8028184ae6d3099eab6f79192781822f561da708b88aafa5ce"
+        }
+      ]
+    },
+    {
+      "slug": "pamukat-2026-penutup",
+      "title": "Penutup — PAMUKAT Edisi 2026",
+      "body": "Sebagai penutup, buku panduan ini diharapkan tidak hanya sebagai panduan dalam mengikuti ujian kenaikan tingkat, tetapi juga dapat menjadi sumber informasi dan pengetahuan dalam proses pembelajaran materi Tapak Suci.\n\nTerima Kasih telah membaca buku ini kami sangat berharap buku ini dapat memberikan manfaat kepada para pembaca khususnya siswa dan para Kader Tapak Suci Kabupaten Serang Banten.",
+      "target_levels": [
+        "siswa_1",
+        "siswa_2",
+        "siswa_3",
+        "siswa_4"
+      ],
+      "is_required": false,
+      "status": "draft",
+      "attachments": []
+    }
+  ]
+}

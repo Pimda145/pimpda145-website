@@ -54,7 +54,7 @@
                 <label for="description">Deskripsi</label>
                 <textarea id="description" name="description">{{ old('description') }}</textarea>
             </div>
-            <p class="muted">Prestasi disimpan sebagai draft. Setelah disimpan, kirim untuk ditinjau Admin dan lampirkan bukti dari halaman detail.</p>
+            <p class="muted">Prestasi disimpan sebagai draft. Bukti wajib dilampirkan dari halaman detail sebelum prestasi dikirim untuk ditinjau Admin.</p>
             <button class="btn btn-primary" type="submit">Simpan sebagai Draft</button>
             <a class="btn" href="{{ route('achievements.index') }}">Batal</a>
         </form>

@@ -6,6 +6,13 @@
     <h1>Profil Saya</h1>
 
     <div class="card">
+        <div class="profile-photo-row">
+            @include('partials.profile-photo', ['member' => $member, 'size' => 96])
+            <div>
+                <strong>{{ $member->full_name }}</strong><br>
+                <span class="muted">{{ $member->account?->nbdts ?? '—' }} &middot; {{ $member->level?->name ?? '—' }}</span>
+            </div>
+        </div>
         <dl class="kv">
             <dt>NBDTS</dt>
             <dd><strong>{{ $member->account?->nbdts ?? '—' }}</strong></dd>

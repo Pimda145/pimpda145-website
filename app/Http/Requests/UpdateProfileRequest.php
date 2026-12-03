@@ -14,9 +14,10 @@ use Illuminate\Validation\Validator;
  * Hanya field mandiri (MemberService::SELF_EDITABLE_FIELDS) yang diterima.
  * Field terkunci — NBDTS, tingkatan resmi, status akun/keanggotaan,
  * tanggal/tempat lahir, data wali, tanggal bergabung, foto — yang dikirim
- * DITOLAK dengan 422 (PERMISSION-MATRIX §3.2, F-05a). Foto belum didukung
- * di tahap ini (butuh penanganan upload); pengiriman `photo_path` ditolak
- * dan dicatat sebagai pekerjaan tersisa di laporan Tahap 05.
+ * DITOLAK dengan 422 (PERMISSION-MATRIX §3.2, F-05a). Foto profil
+ * diunggah lewat jalur KHUSUS (UploadProfilePhotoRequest, field `photo`);
+ * pengiriman `photo_path` mentah TETAP ditolak di sini karena path
+ * ditentukan server, bukan klien (revisi 2026-12-03).
  */
 class UpdateProfileRequest extends FormRequest
 {

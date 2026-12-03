@@ -64,6 +64,7 @@ Route::prefix('v1')->middleware(['auth', 'account.active'])->group(function (): 
     // tidak tertukar dengan binding parameter.
     Route::get('/profile', [ApiMemberController::class, 'profile'])->name('api.profile.show');
     Route::patch('/profile', [ApiMemberController::class, 'updateProfile'])->name('api.profile.update');
+    Route::post('/profile/photo', [ApiMemberController::class, 'updateProfilePhoto'])->name('api.profile.photo.update');
 
     // Anggota (M1–M10) — Tahap 05
     Route::get('/members', [ApiMemberController::class, 'index'])
@@ -77,6 +78,7 @@ Route::prefix('v1')->middleware(['auth', 'account.active'])->group(function (): 
         ->name('api.members.duplicate-check');
     Route::get('/members/{member}', [ApiMemberController::class, 'show'])->name('api.members.show');
     Route::patch('/members/{member}', [ApiMemberController::class, 'update'])->name('api.members.update');
+    Route::post('/members/{member}/photo', [ApiMemberController::class, 'updateMemberPhoto'])->name('api.members.photo.update');
     Route::post('/members/{member}/suspend', [ApiMemberController::class, 'suspend'])->name('api.members.suspend');
     Route::post('/members/{member}/activate', [ApiMemberController::class, 'activate'])->name('api.members.activate');
     Route::post('/members/{member}/archive', [ApiMemberController::class, 'archive'])->name('api.members.archive');
@@ -238,6 +240,7 @@ Route::prefix('v1')->middleware(['auth', 'account.active'])->group(function (): 
     Route::post('/achievements/{achievement}/submit', [ApiAchievementController::class, 'submit'])->name('api.achievements.submit');
     Route::post('/achievements/{achievement}/review', [ApiAchievementController::class, 'review'])->name('api.achievements.review');
     Route::post('/achievements/{achievement}/files', [ApiAchievementController::class, 'attachFile'])->name('api.achievements.files.store');
+    Route::post('/achievements/{achievement}/files/{file}/rotate', [ApiAchievementController::class, 'rotateFile'])->name('api.achievements.files.rotate');
     Route::delete('/achievements/{achievement}/files/{file}', [ApiAchievementController::class, 'deleteFile'])->name('api.achievements.files.destroy');
 
     // Sertifikat (H9–H15) — Tahap 07

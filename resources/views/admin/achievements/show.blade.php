@@ -28,11 +28,26 @@
             <dd><span class="badge">{{ $achievement->review_status }}</span></dd>
             <dt>Bukti</dt>
             <dd>
+                <p class="muted">Foto bukti ditampilkan sebagai versi scan berwarna. File asli disimpan sebagai arsip privat dan tidak ditampilkan di sini. Dokumen non-foto (mis. PDF) ditampilkan apa adanya.</p>
                 @if($achievement->files->isEmpty())
                     —
                 @else
                     @foreach($achievement->files as $file)
-                        <a href="{{ route('api.files.download', ['asset' => $file->file_asset_id]) }}">{{ $file->fileAsset?->original_name ?? 'File' }}</a><br>
+                        @php $display = $file->displayFileAsset(); @endphp
+                        @if($file->hasScan() && $display !== null && str_starts_with((string) $display->mime_type, 'image/'))
+                            <img src="{{ route('api.files.download', ['asset' => $display->id]) }}" alt="Versi scan bukti {{ $file->fileAsset?->original_name }}" style="max-width:100%;">
+                            <br><span class="muted">Versi scan (berwarna) — {{ $file->fileAsset?->original_name }}</span>
+                            @if($achievement->review_status === 'pending_review')
+                                <form method="POST" action="{{ route('achievements.files.rotate', [$achievement, $file]) }}" style="display:inline;">
+                                    @csrf
+                                    <input type="hidden" name="degrees" value="90">
+                                    <button class="btn" type="submit">Putar scan 90°</button>
+                                </form>
+                            @endif
+                            <br>
+                        @elseif($display !== null)
+                            <a href="{{ route('api.files.download', ['asset' => $display->id]) }}">{{ $file->fileAsset?->original_name ?? 'File' }}</a><br>
+                        @endif
                     @endforeach
                 @endif
             </dd>
