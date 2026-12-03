@@ -21,6 +21,14 @@
             <dt>Diterbitkan</dt>
             <dd>{{ $result->published_at?->format('d-m-Y H:i') ?? '—' }}</dd>
         </dl>
-        <p class="muted">Sertifikat UKT diterbitkan setelah hasil disahkan (lihat menu Sertifikat Saya).</p>
+        @if($result->isPublished())
+            @if($result->targetLevel)
+                <p><strong>Naik otomatis ke {{ $result->targetLevel->name }}</strong> setelah mengikuti ujian (D-021) — tanpa menunggu pengesahan. Sertifikat UKT tersedia di menu Sertifikat Saya.</p>
+            @else
+                <p><strong>Ujian selesai.</strong> Anda sudah berada di tingkat tertinggi, sehingga tingkatan tidak berubah. Sertifikat UKT tersedia di menu Sertifikat Saya.</p>
+            @endif
+        @else
+            <p class="muted">Hasil masih disusun. Setelah ujian selesai (teori diserahkan dan praktik dicatat bila ada), tingkatan naik otomatis dan sertifikat diterbitkan (D-021).</p>
+        @endif
     </div>
 @endsection

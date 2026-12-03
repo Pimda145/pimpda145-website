@@ -862,8 +862,12 @@ class UktEndToEndTest extends TestCase
         $this->assertSame(9.0, (float) PracticalAssessment::query()->findOrFail($assessmentId)->score);
     }
 
-    /** Alur lengkap: susun hasil → review → approve → level naik + sertifikat. */
-    private function approvedResult(Account $admin, Account $member, UktEvent $event): array
+    /**
+     * Alur lengkap sampai ujian selesai (D-021): susun hasil TIDAK lagi
+     * diperlukan — penyerahan teori + nilai praktik langsung menaikkan
+     * tingkat otomatis dan menerbitkan hasil + sertifikat.
+     */
+    private function completedExamResult(Account $admin, Account $member, UktEvent $event): array
     {
         $registration = $this->registerMember($member, $event);
         $this->confirmRegistration($admin, $member, $event, $registration);
@@ -878,7 +882,7 @@ class UktEndToEndTest extends TestCase
             'scores' => [['question_id' => $essayAnswer->question_id, 'score' => 8]],
         ])->assertOk();
 
-        // Nilai praktik (17).
+        // Nilai praktik (17) → melengkapi ujian → naik otomatis (D-021).
         $examiner = Account::factory()->level('kader_muda')->create();
         $this->grant($examiner, 'ukt.score.practical');
         $this->assign($event, $examiner, 'examiner', $admin);
@@ -891,22 +895,20 @@ class UktEndToEndTest extends TestCase
             'assessment_date' => now()->toDateString(),
         ])->assertCreated();
 
-        // Susun hasil.
-        $compile = $this->actingAs($admin)->postJson("/api/v1/ukt-events/{$event->id}/registrations/{$registration->id}/results/compile");
-        $compile->assertCreated();
-        $resultId = $compile->json('data.id');
+        $resultId = UktResult::query()->where('ukt_registration_id', $registration->id)->value('id');
+        $this->assertNotNull($resultId, 'Hasil UKT otomatis harus sudah terbentuk setelah ujian selesai (D-021).');
 
         return compact('registration', 'resultId');
     }
 
-    public function test_approval_order_enforced_and_bypass_denied(): void
+    public function test_auto_promotion_replaces_approval_and_n003_still_blocks_involved_approver(): void
     {
         $admin = Account::factory()->admin()->create();
         $member = Account::factory()->level('siswa_1')->create();
         $event = $this->createEvent($admin);
         $this->publishEvent($admin, $event);
 
-        ['resultId' => $resultId] = $this->approvedResult($admin, $member, $event);
+        ['resultId' => $resultId] = $this->completedExamResult($admin, $member, $event);
         $result = UktResult::query()->findOrFail($resultId);
 
         // Teori dan praktik terpisah: 28 ≠ 17; final berbobot 23.6.
@@ -914,63 +916,43 @@ class UktEndToEndTest extends TestCase
         $this->assertSame(17.0, (float) $result->practical_score);
         $this->assertSame(23.6, (float) $result->final_score);
 
-        // Level BELUM berubah sebelum pengesahan final.
-        $this->assertSame('siswa_1', $member->member->refresh()->level->code);
-
-        $reviewer = Account::factory()->level('kader_madya')->create();
-        $this->grant($reviewer, 'ukt.review');
-        $this->assign($event, $reviewer, 'reviewer', $admin);
+        // D-021: level SUDAH berubah saat ujian selesai — tidak ada lagi
+        // pengesahan final sebagai gerbang.
+        $this->assertSame('siswa_2', $member->member->refresh()->level->code);
+        $this->assertSame('published', $result->result_status);
+        $this->assertSame('approved', $result->approval_status);
 
         $approver = Account::factory()->level('pendekar_muda')->create();
         $this->grant($approver, 'ukt.approve');
         $this->assign($event, $approver, 'approver', $admin);
 
-        // Approve sebelum review → 400.
+        // Pengesahan manual atas hasil yang sudah diterbitkan otomatis → 400.
         $this->actingAs($approver)->postJson("/api/v1/ukt-events/{$event->id}/results/{$resultId}/approve", [
             'decision' => 'approved',
         ])->assertStatus(400);
 
-        // Reviewer tidak dapat mereview hasil yang ia periksa (N-003):
-        // buat akun reviewer yang juga examiner esai — sudah teruji lewat
-        // penugasan; di sini uji penolakan ganda: approver ≠ reviewer.
-        $this->actingAs($reviewer)->postJson("/api/v1/ukt-events/{$event->id}/results/{$resultId}/review", [
-            'decision' => 'ready_for_approval',
-        ])->assertOk();
-
-        // Reviewer tidak dapat menyetujui hasil yang ia review (N-003).
-        $this->grant($reviewer, 'ukt.approve');
-        $this->actingAs($reviewer)->postJson("/api/v1/ukt-events/{$event->id}/results/{$resultId}/approve", [
+        // N-003 tetap berlaku pada jalur manual: penguji praktik yang
+        // terlibat tidak dapat mengesahkan hasil yang sama (403), meski
+        // pengesahan bukan lagi gerbang kenaikan.
+        $examiner = PracticalAssessment::query()->where('ukt_event_id', $event->id)->firstOrFail()->examiner;
+        $this->grant($examiner, 'ukt.approve');
+        $this->assign($event, $examiner, 'approver', $admin);
+        $this->actingAs($examiner)->postJson("/api/v1/ukt-events/{$event->id}/results/{$resultId}/approve", [
             'decision' => 'approved',
         ])->assertForbidden();
     }
 
-    public function test_final_approval_atomically_updates_level_rank_history_and_certificate(): void
+    public function test_exam_completion_auto_promotes_level_rank_history_and_certificate(): void
     {
         $admin = Account::factory()->admin()->create();
         $member = Account::factory()->level('siswa_1')->create();
         $event = $this->createEvent($admin);
         $this->publishEvent($admin, $event);
 
-        ['resultId' => $resultId] = $this->approvedResult($admin, $member, $event);
-
-        $reviewer = Account::factory()->level('kader_madya')->create();
-        $this->grant($reviewer, 'ukt.review');
-        $this->assign($event, $reviewer, 'reviewer', $admin);
-
-        $approver = Account::factory()->level('pendekar_muda')->create();
-        $this->grant($approver, 'ukt.approve');
-        $this->assign($event, $approver, 'approver', $admin);
-
-        $this->actingAs($reviewer)->postJson("/api/v1/ukt-events/{$event->id}/results/{$resultId}/review", [
-            'decision' => 'ready_for_approval',
-        ])->assertOk();
-
-        $approve = $this->actingAs($approver)->postJson("/api/v1/ukt-events/{$event->id}/results/{$resultId}/approve", [
-            'decision' => 'approved',
-        ]);
-        $approve->assertOk();
-        $this->assertSame('published', $approve->json('data.result_status'));
-        $this->assertSame('approved', $approve->json('data.approval_status'));
+        // D-021: tidak ada lagi langkah review/approve — ujian selesai
+        // langsung menaikkan tingkat, mencatat riwayat, dan menerbitkan
+        // sertifikat dalam satu transaksi.
+        ['resultId' => $resultId] = $this->completedExamResult($admin, $member, $event);
 
         $result = UktResult::query()->findOrFail($resultId);
         $this->assertSame('published', $result->result_status);
@@ -985,11 +967,12 @@ class UktEndToEndTest extends TestCase
         $this->assertSame('siswa_2', $history->toLevel->code);
         $this->assertSame('siswa_1', $history->fromLevel->code);
 
-        // Sertifikat UKT diterbitkan & terverifikasi.
+        // Sertifikat UKT diterbitkan & terverifikasi (tanpa pejabat
+        // pengesah — D-021).
         $certificate = Certificate::query()->where('ukt_result_id', $resultId)->firstOrFail();
         $this->assertSame('ukt', $certificate->certificate_type);
         $this->assertSame('verified', $certificate->verification_status);
-        $this->assertSame($approver->id, $certificate->verified_by);
+        $this->assertNull($certificate->verified_by);
         $this->assertNotNull($certificate->verified_at);
 
         // Pendaftaran selesai.
@@ -998,7 +981,10 @@ class UktEndToEndTest extends TestCase
         // Anggota dapat melihat hasil yang diterbitkan.
         $this->actingAs($member)->getJson("/api/v1/ukt-events/{$event->id}/results/{$resultId}")->assertOk();
 
-        // Approve ulang → 400.
+        // Pengesahan manual ulang → 400.
+        $approver = Account::factory()->level('pendekar_muda')->create();
+        $this->grant($approver, 'ukt.approve');
+        $this->assign($event, $approver, 'approver', $admin);
         $this->actingAs($approver)->postJson("/api/v1/ukt-events/{$event->id}/results/{$resultId}/approve", [
             'decision' => 'approved',
         ])->assertStatus(400);
@@ -1060,17 +1046,10 @@ class UktEndToEndTest extends TestCase
         $event = $this->createEvent($admin);
         $this->publishEvent($admin, $event);
 
-        ['resultId' => $resultId] = $this->approvedResult($admin, $member, $event);
+        // D-021: hasil sudah diterbitkan otomatis saat ujian selesai.
+        ['resultId' => $resultId] = $this->completedExamResult($admin, $member, $event);
 
-        $reviewer = Account::factory()->level('kader_madya')->create();
-        $this->grant($reviewer, 'ukt.review');
-        $this->assign($event, $reviewer, 'reviewer', $admin);
         $approver = Account::factory()->level('pendekar_muda')->create();
-        $this->grant($approver, 'ukt.approve');
-        $this->assign($event, $approver, 'approver', $admin);
-
-        $this->actingAs($reviewer)->postJson("/api/v1/ukt-events/{$event->id}/results/{$resultId}/review", ['decision' => 'ready_for_approval'])->assertOk();
-        $this->actingAs($approver)->postJson("/api/v1/ukt-events/{$event->id}/results/{$resultId}/approve", ['decision' => 'approved'])->assertOk();
 
         // Koreksi tanpa alasan → 422 (validasi FormRequest: reason wajib).
         $this->grant($approver, 'ukt.correct');
@@ -1104,7 +1083,17 @@ class UktEndToEndTest extends TestCase
         $event = $this->createEvent($admin);
         $this->publishEvent($admin, $event);
 
-        ['resultId' => $resultId] = $this->approvedResult($admin, $member, $event);
+        // Hanya teori (tanpa praktik): hasil tersusun sebagai draf dan
+        // BELUM diterbitkan — anggota tidak boleh melihatnya. Kenaikan
+        // otomatis (D-021) baru terjadi bila praktik juga dicatat.
+        $registration = $this->registerMember($member, $event);
+        $this->confirmRegistration($admin, $member, $event, $registration);
+        $this->submittedAttempt($admin, $member, $event);
+
+        $compile = $this->actingAs($admin)->postJson("/api/v1/ukt-events/{$event->id}/registrations/{$registration->id}/results/compile");
+        $compile->assertCreated();
+        $resultId = $compile->json('data.id');
+        $this->assertSame('draft', UktResult::query()->findOrFail($resultId)->result_status);
 
         $this->actingAs($member)->getJson("/api/v1/ukt-events/{$event->id}/results/{$resultId}")->assertForbidden();
     }

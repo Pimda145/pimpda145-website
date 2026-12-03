@@ -82,13 +82,19 @@
                 </select>
             </div>
             <div class="field">
-                <label for="eligibility_config_target_level_code">Tingkatan dituju bila lulus (opsional)</label>
+                <label for="eligibility_config_target_level_code">Tingkatan dituju setelah mengikuti ujian (opsional — kosong berarti tingkat berikutnya)</label>
                 <select id="eligibility_config_target_level_code" name="eligibility_config[target_level_code]">
                     <option value="">— Tidak ada —</option>
                     @foreach($levels as $level)
                         <option value="{{ $level->code }}" @selected(old('eligibility_config.target_level_code') === $level->code)>{{ $level->name }}</option>
                     @endforeach
                 </select>
+            </div>
+            <div class="field">
+                <label for="eligibility_config_practical_required">
+                    <input type="checkbox" id="eligibility_config_practical_required" name="eligibility_config[practical_required]" value="1" @checked(old('eligibility_config.practical_required', true))>
+                    Ujian praktik wajib (bila tidak dicentang, ujian hanya teori dan penyerahan teori saja sudah menaikkan tingkat — D-021)
+                </label>
             </div>
             <div class="field">
                 <label for="scoring_config_theory_weight">Bobot teori (0–1, kosong bila belum diputuskan)</label>

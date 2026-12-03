@@ -42,6 +42,7 @@ class UktEventRequest extends FormRequest
             'eligibility_config.min_level_code' => ['nullable', 'string', 'max:50', 'exists:member_levels,code'],
             'eligibility_config.target_level_code' => ['nullable', 'string', 'max:50', 'exists:member_levels,code'],
             'eligibility_config.branch_id' => ['nullable', 'integer', 'exists:branches,id'],
+            'eligibility_config.practical_required' => ['nullable', 'boolean'],
             'scoring_config' => ['nullable', 'array'],
             'scoring_config.theory_weight' => ['nullable', 'numeric', 'min:0', 'max:1'],
             'scoring_config.practical_weight' => ['nullable', 'numeric', 'min:0', 'max:1'],

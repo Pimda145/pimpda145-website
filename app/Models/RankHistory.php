@@ -9,8 +9,8 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 /**
  * Riwayat perubahan tingkatan. Append-only: setiap perubahan sah menambah
- * baris; histori lama tidak ditimpa. Perubahan tingkatan hanya lewat
- * pengesahan UKT (D-013).
+ * baris; histori lama tidak ditimpa. Perubahan tingkatan lewat UKT
+ * terjadi otomatis saat ujian selesai (D-021).
  *
  * @see docs/architecture/DATABASE-DICTIONARY.md §1.4
  */

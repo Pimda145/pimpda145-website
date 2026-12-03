@@ -39,11 +39,16 @@ use Illuminate\Support\Str;
  *   KONFIGURASI per event — tidak ada angka/nama yang di-hard-code
  *   (U-005, U-006, U-008, U-009, U-010, U-011).
  * - Unggah bukti pembayaran TIDAK sama dengan verifikasi (U14/U15).
- * - Pemisahan tugas (N-003, default sementara): satu akun tidak boleh
- *   merangkap penguji + penanggung jawab + pejabat pengesah pada hasil
- *   UKT yang sama; penilai esai dihitung sebagai penguji.
- * - Tingkatan HANYA berubah lewat pengesahan final (D-013), dalam satu
- *   transaksi bersama rank history + sertifikat + publikasi hasil.
+ * - Pemisahan tugas tiga peran (N-003) TIDAK lagi berlaku untuk kenaikan
+ *   tingkat (D-021); endpoint tinjau/sahkan lama tetap ada untuk
+ *   kompatibilitas, tetapi bukan gerbang kenaikan.
+ * - D-021: setiap anggota terdaftar yang mengikuti ujian naik OTOMATIS
+ *   ke tingkat tujuan event (atau tingkat berikutnya bila event tidak
+ *   menentukan tingkat tujuan), tanpa melihat nilai dan tanpa
+ *   pengesahan. Kenaikan terjadi saat ujian selesai — attempt teori
+ *   diserahkan + nilai praktik dicatat bila event memakai praktik —
+ *   dalam satu transaksi bersama rank history + sertifikat + publikasi
+ *   hasil. Nilai tetap dicatat; sertifikat dan riwayat tetap diterbitkan.
  * - Kunci jawaban TIDAK PERNAH dikirim ke peserta; snapshot attempt
  *   yang dikirim ke klien dibersihkan di publicSnapshot().
  */
@@ -1215,7 +1220,9 @@ class UktService
             abort(409, 'Waktu ujian sudah habis; attempt ditutup tanpa submit.');
         }
 
-        return DB::transaction(function () use ($attempt, $account, $idempotencyKey): ExamAttempt {
+        $promoted = null;
+
+        $attempt = DB::transaction(function () use ($attempt, $account, $idempotencyKey, &$promoted): ExamAttempt {
             $attempt->update([
                 'submitted_at' => now(),
                 'status' => ExamAttempt::STATUS_SUBMITTED,
@@ -1226,8 +1233,18 @@ class UktService
 
             $this->audit->log($account, 'ukt.exam.submit', 'exam_attempts', $attempt->id, ['status' => 'in_progress'], ['status' => 'submitted']);
 
+            // D-021: bila praktik sudah dicatat, penyerahan teori
+            // melengkapi ujian → naik otomatis (dalam transaksi yang sama).
+            $promoted = $this->maybeAutoPromote($attempt->registration()->firstOrFail(), $account);
+
             return $attempt->refresh();
         });
+
+        if ($promoted !== null) {
+            $this->notifyAutoPromotion($promoted);
+        }
+
+        return $attempt;
     }
 
     /** Auto-grade soal objektif (deterministik, dari snapshot). */
@@ -1350,6 +1367,22 @@ class UktService
                 $attempt->update(['status' => ExamAttempt::STATUS_GRADED]);
             }
 
+            // Bila hasil sudah diterbitkan otomatis (D-021) sebelum esai
+            // dinilai, isi nilai teori yang masih kosong dari skor akhir.
+            $graded = $scoreRecord->refresh();
+
+            if ($graded->status === ExamScore::STATUS_GRADED) {
+                $existingResult = UktResult::query()->where('ukt_registration_id', $attempt->ukt_registration_id)->first();
+
+                if ($existingResult !== null && $existingResult->theory_score === null) {
+                    $event = $attempt->registration()->firstOrFail()->event()->firstOrFail();
+                    $existingResult->update([
+                        'theory_score' => $graded->total_score,
+                        'final_score' => $this->computeFinalScore($event, $graded->total_score, $existingResult->practical_score),
+                    ]);
+                }
+            }
+
             $this->audit->log($scorer, 'ukt.exam.essay_score', 'exam_attempts', $attempt->id, null, [
                 'essay_scored' => count($scores),
                 'status' => $scoreRecord->refresh()->status,
@@ -1411,6 +1444,12 @@ class UktService
             'rubric_version' => $assessment->rubric_version,
         ]);
 
+        // D-021: bila teori sudah diserahkan, pencatatan praktik
+        // melengkapi ujian → naik otomatis.
+        if (($promoted = $this->maybeAutoPromote($registration, $examiner)) !== null) {
+            $this->notifyAutoPromotion($promoted);
+        }
+
         return $assessment;
     }
 
@@ -1462,7 +1501,220 @@ class UktService
 
         $this->audit->log($actor, 'ukt.practical.update', 'practical_assessments', $assessment->id, $before, ['score' => $assessment->score], $reason);
 
+        // Jaga kebenaran hasil yang sudah diterbitkan: skor praktik pada
+        // hasil mengikuti koreksi nilai praktik (tanpa mengubah tingkatan
+        // yang sudah berlaku — D-021).
+        $result = UktResult::query()->where('ukt_registration_id', $assessment->ukt_registration_id)->first();
+
+        if ($result !== null) {
+            $event = UktEvent::query()->findOrFail($assessment->ukt_event_id);
+            $result->update([
+                'practical_score' => $assessment->score,
+                'final_score' => $this->computeFinalScore($event, $result->theory_score, $assessment->score),
+            ]);
+        }
+
         return $assessment->refresh();
+    }
+
+    // ------------------------------------------------------------------
+    // Kenaikan otomatis D-021: ikut ujian = naik tingkat.
+    // ------------------------------------------------------------------
+
+    /**
+     * Apakah event memakai komponen praktik. Default: ya — UKT terdiri
+     * atas teori + praktik langsung. Event teori saja diatur lewat
+     * `eligibility_config.practical_required = false` (konfigurasi per
+     * event, bukan hard-code).
+     */
+    public function practicalRequired(UktEvent $event): bool
+    {
+        return (bool) ($event->eligibility_config['practical_required'] ?? true);
+    }
+
+    /**
+     * Tingkat tujuan: dari `target_level_code` event bila diisi; bila
+     * tidak, tingkat aktif berikutnya setelah tingkatan anggota saat ini
+     * (urut `ordinal`). Null bila anggota sudah di tingkat tertinggi.
+     */
+    private function resolveTargetLevel(UktEvent $event, Member $member): ?MemberLevel
+    {
+        $targetCode = $event->eligibility_config['target_level_code'] ?? null;
+
+        if (is_string($targetCode) && $targetCode !== '') {
+            return MemberLevel::query()->where('code', $targetCode)->first();
+        }
+
+        $current = $member->level()->first();
+
+        if ($current === null) {
+            return null;
+        }
+
+        return MemberLevel::query()->active()
+            ->where('ordinal', '>', $current->ordinal)
+            ->orderBy('ordinal')
+            ->first();
+    }
+
+    /**
+     * Pemicu kenaikan otomatis D-021. Ujian dianggap selesai bila attempt
+     * teori sudah diserahkan DAN nilai praktik sudah dicatat (bila event
+     * memakai praktik). Bila lengkap, susun/perbarui hasil, naikkan
+     * tingkatan, catat riwayat, terbitkan sertifikat, dan publikasikan
+     * hasil — semua dalam satu transaksi. Idempotent: hasil yang sudah
+     * disahkan/diterbitkan dikembalikan apa adanya tanpa duplikasi
+     * RankHistory/sertifikat. Nilai TIDAK menjadi gerbang apa pun.
+     */
+    public function maybeAutoPromote(UktRegistration $registration, ?Account $actor = null): ?UktResult
+    {
+        if ($registration->registration_status === UktRegistration::STATUS_CANCELLED) {
+            return null;
+        }
+
+        $event = $registration->event()->firstOrFail();
+        $member = $registration->member()->firstOrFail();
+
+        $attempt = ExamAttempt::query()
+            ->where('ukt_registration_id', $registration->id)
+            ->whereIn('status', [ExamAttempt::STATUS_SUBMITTED, ExamAttempt::STATUS_GRADED])
+            ->latest('id')
+            ->first();
+
+        if ($attempt === null) {
+            return null;
+        }
+
+        $assessment = PracticalAssessment::query()
+            ->where('ukt_registration_id', $registration->id)
+            ->first();
+
+        if ($this->practicalRequired($event) && $assessment === null) {
+            return null;
+        }
+
+        return DB::transaction(function () use ($registration, $event, $member, $attempt, $assessment, $actor): ?UktResult {
+            $existing = UktResult::query()->where('ukt_registration_id', $registration->id)->first();
+
+            // Idempotent: sudah diterbitkan → tidak ada yang diulang.
+            if ($existing !== null && $existing->isApproved()) {
+                return $existing->refresh();
+            }
+
+            $theoryScore = null;
+
+            $examScore = ExamScore::query()->where('exam_attempt_id', $attempt->id)->first();
+
+            if ($examScore !== null && $examScore->status === ExamScore::STATUS_GRADED) {
+                $theoryScore = $examScore->total_score;
+            }
+
+            $practicalScore = $assessment?->score;
+            $final = $this->computeFinalScore($event, $theoryScore, $practicalScore);
+
+            $targetLevel = $existing?->target_level_id !== null
+                ? MemberLevel::query()->find($existing->target_level_id)
+                : $this->resolveTargetLevel($event, $member);
+
+            $fromLevelId = $member->current_level_id;
+
+            $result = UktResult::query()->updateOrCreate(
+                ['ukt_registration_id' => $registration->id],
+                [
+                    'exam_attempt_id' => $attempt->id,
+                    'member_id' => $member->id,
+                    'target_level_id' => $targetLevel?->id,
+                    'theory_score' => $theoryScore,
+                    'practical_score' => $practicalScore,
+                    'final_score' => $final,
+                    'result_status' => UktResult::RESULT_PUBLISHED,
+                    'approval_status' => UktResult::APPROVAL_APPROVED,
+                    'approved_at' => now(),
+                    'approval_note' => 'Naik otomatis setelah mengikuti ujian (D-021).',
+                    'published_at' => now(),
+                ],
+            );
+
+            if ($attempt !== null) {
+                ExamScore::query()->where('exam_attempt_id', $attempt->id)
+                    ->update(['ukt_result_id' => $result->id]);
+            }
+
+            // Naik tingkat — kecuali sudah di tingkat tertinggi (atau
+            // tingkat tujuan sama dengan tingkatan saat ini).
+            if ($targetLevel !== null && (int) $fromLevelId !== (int) $targetLevel->id) {
+                $member->update(['current_level_id' => $targetLevel->id]);
+
+                if (! RankHistory::query()->where('approval_reference', 'UKT-RESULT-'.$result->id)->exists()) {
+                    RankHistory::query()->create([
+                        'member_id' => $member->id,
+                        'from_level_id' => $fromLevelId,
+                        'to_level_id' => $targetLevel->id,
+                        'ukt_event_id' => $event->id,
+                        'approval_reference' => 'UKT-RESULT-'.$result->id,
+                        'effective_at' => now(),
+                        'approved_by_account_id' => null,
+                        'reason' => 'Kenaikan otomatis setelah mengikuti ujian UKT (D-021).',
+                    ]);
+                }
+            }
+
+            Certificate::query()->firstOrCreate(
+                ['ukt_result_id' => $result->id],
+                [
+                    'member_id' => $member->id,
+                    'certificate_type' => Certificate::TYPE_UKT,
+                    'title' => 'Sertifikat UKT — '.$event->title,
+                    'issuer' => 'PIMPDA 145 Kabupaten Serang',
+                    'issue_date' => now()->toDateString(),
+                    'certificate_number' => null,
+                    'file_asset_id' => null,
+                    'ukt_event_id' => $event->id,
+                    'verification_status' => Certificate::STATUS_VERIFIED,
+                    'verified_by' => null,
+                    'verified_at' => now(),
+                ],
+            );
+
+            $registration->update(['registration_status' => UktRegistration::STATUS_COMPLETED]);
+
+            $this->audit->log($actor, 'ukt.result.auto_promote', 'ukt_results', $result->id, ['approval_status' => 'pending'], [
+                'approval_status' => 'approved',
+                'result_status' => 'published',
+                'from_level_id' => $fromLevelId,
+                'to_level_id' => $targetLevel?->id,
+            ], 'Kenaikan otomatis D-021.');
+
+            return $result->refresh();
+        });
+    }
+
+    /** Notifikasi in-app ke anggota setelah kenaikan otomatis ter-commit. */
+    private function notifyAutoPromotion(UktResult $result): void
+    {
+        $registration = $result->registration()->firstOrFail();
+        $event = $registration->event()->firstOrFail();
+        $member = $result->member()->firstOrFail();
+        $promoted = RankHistory::query()->where('approval_reference', 'UKT-RESULT-'.$result->id)->exists();
+
+        $detail = $promoted
+            ? 'Selamat! Anda naik otomatis ke '.($result->targetLevel?->name ?? 'tingkat berikutnya').' setelah mengikuti ujian UKT. Sertifikat UKT telah diterbitkan.'
+            : 'Anda telah mengikuti ujian UKT. Sertifikat UKT telah diterbitkan.';
+
+        $this->notifications->sendFromTemplate(
+            'ukt_result',
+            (int) $member->account_id,
+            Notification::TYPE_UKT_RESULT,
+            [
+                'nama' => $member->full_name,
+                'judul' => 'Hasil UKT — '.$event->title,
+                'detail' => $detail,
+            ],
+            'Hasil UKT: '.$event->title,
+            null,
+            'ukt_results',
+            $result->id,
+        );
     }
 
     // ------------------------------------------------------------------
@@ -1512,7 +1764,7 @@ class UktService
             abort(400, 'Hasil yang sudah disahkan tidak dapat disusun ulang; gunakan koreksi (U40).');
         }
 
-        return DB::transaction(function () use ($registration, $actor, $event, $existing): UktResult {
+        $compiled = DB::transaction(function () use ($registration, $actor, $event, $existing): UktResult {
             $attempt = ExamAttempt::query()
                 ->where('ukt_registration_id', $registration->id)
                 ->whereIn('status', [ExamAttempt::STATUS_SUBMITTED, ExamAttempt::STATUS_GRADED])
@@ -1575,6 +1827,19 @@ class UktService
 
             return $result->refresh();
         });
+
+        // D-021: bila ujian sudah selesai (mis. disusun setelah ujian,
+        // atau ujian selesai sebelum D-021 berlaku), susun hasil juga
+        // menaikkan tingkat secara otomatis.
+        $promoted = $this->maybeAutoPromote($registration, $actor);
+
+        if ($promoted !== null) {
+            $this->notifyAutoPromotion($promoted);
+
+            return $promoted;
+        }
+
+        return $compiled;
     }
 
     private function computeFinalScore(UktEvent $event, mixed $theory, mixed $practical): ?float
@@ -1663,9 +1928,11 @@ class UktService
     }
 
     /**
-     * Pengesahan pejabat berwenang (U39). HANYA hasil final yang disahkan
-     * yang memutakhirkan tingkatan — dalam SATU transaksi bersama rank
-     * history + sertifikat + publikasi hasil (D-013).
+     * Pengesahan pejabat berwenang (U39) — JALUR MANUAL LAMA, dipertahankan
+     * untuk kompatibilitas. Sejak D-021 pengesahan TIDAK LAGI menjadi
+     * gerbang kenaikan tingkat: peserta naik otomatis saat ujian selesai
+     * (maybeAutoPromote). Hasil yang sudah diterbitkan otomatis ditolak
+     * di sini (400, gunakan koreksi U40 bila perlu perubahan).
      */
     public function approveResult(UktResult $result, Account $approver, string $decision, ?string $note = null, ?int $targetLevelId = null): UktResult
     {

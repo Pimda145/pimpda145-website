@@ -171,13 +171,17 @@
 
     <div class="card">
         <h2>Hasil UKT</h2>
+        <p class="muted">D-021: peserta naik otomatis setelah ujian selesai (teori diserahkan + praktik dicatat bila ada) — tidak ada lagi antrean tinjau/sahkan sebagai syarat kenaikan. Tinjau/sahkan di bawah ini hanya jalur manual lama.</p>
         @if($results->isEmpty())
-            <p class="muted">Belum ada hasil. Susun hasil dari tombol "Susun Hasil" pada peserta setelah nilai teori dan praktik lengkap.</p>
+            <p class="muted">Belum ada hasil. Hasil muncul otomatis setelah peserta menyelesaikan ujian; tombol "Susun Hasil" pada peserta juga dapat memicu kenaikan otomatis bila ujiannya sudah selesai.</p>
         @else
             @foreach($results as $result)
                 <div>
                     <strong>{{ $result->member->full_name }}</strong>
                     <span class="muted">Teori: {{ $result->theory_score ?? '—' }} &middot; Praktik: {{ $result->practical_score ?? '—' }} &middot; Akhir: {{ $result->final_score ?? '—' }} &middot; {{ $result->result_status }} / {{ $result->review_status }} / {{ $result->approval_status }}</span>
+                    @if($result->isApproved())
+                        <span class="badge">Naik otomatis @if($result->targetLevel) ke {{ $result->targetLevel->name }} @else (tingkat tertinggi) @endif — D-021</span>
+                    @else
                     <form method="POST" action="{{ route('admin.ukt.results.review', [$event, $result]) }}" style="display:inline">
                         @csrf
                         <select name="decision" required aria-label="Keputusan tinjauan hasil UKT">
@@ -202,6 +206,7 @@
                         <input type="text" name="note" placeholder="Catatan / alasan" maxlength="2000" aria-label="Catatan pengesahan hasil UKT">
                         <button class="btn btn-primary" type="submit">Putuskan Pengesahan</button>
                     </form>
+                    @endif
                 </div>
             @endforeach
             <div class="pagination">{{ $results->links() }}</div>
