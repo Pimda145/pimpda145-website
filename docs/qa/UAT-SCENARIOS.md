@@ -1,9 +1,11 @@
-# Skenario UAT — DRAF (menunggu persetujuan pemilik proyek)
+# Skenario UAT — DISETUJUI, BELUM DIEKSEKUSI
 
 Tanggal: 2026-12-03
-Status: **DRAF — BELUM DISETUJUI, BELUM DIEKSEKUSI.** Jangan nyatakan
-UAT lulus sebelum pemilik proyek menyetujui skenario ini dan
-mengeksekusinya (atau menunjuk penguji) lalu menandatangani hasilnya.
+Status: **DISETUJUI pemilik proyek 2026-12-03** (keputusan (b)).
+**BELUM DIEKSEKUSI:** penguji dan tanggal eksekusi **tidak**
+disebutkan pemilik. Jangan nyatakan UAT lulus sebelum skenario ini
+dieksekusi (atau penguji ditunjuk) lalu hasilnya ditandatangani.
+Hasil eksekusi dicatat di bagian Persetujuan di bawah.
 
 ## Cara pakai
 
@@ -36,7 +38,7 @@ mengeksekusinya (atau menunjuk penguji) lalu menandatangani hasilnya.
 
 ## Persetujuan
 
-- [ ] Pemilik proyek menyetujui skenario di atas.
+- [x] Pemilik proyek menyetujui skenario di atas — 2026-12-03.
 - [ ] Penguji ditunjuk: ____________________
 - [ ] Tanggal eksekusi: ____________________
-- [ ] Hasil: ____________________
+- [ ] Hasil: ____________________ (belum dieksekusi)

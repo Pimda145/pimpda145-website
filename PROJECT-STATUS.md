@@ -3,7 +3,7 @@
 Dokumen pelacak tahap. Perbarui hanya berdasarkan pekerjaan yang benar-benar dilakukan dan bukti yang tersedia.
 
 **Status global:** Sedang Dikerjakan  
-**Tahap aktif:** Tahap 10 — QA, Keamanan & UAT  
+**Tahap aktif:** Tahap 11 — Deployment & Pemeliharaan (persiapan saja, BUKAN go-live)  
 **Versi roadmap:** 2.0  
 **Pemilik keputusan produk:** Pemilik proyek PIMPDA 145 Kabupaten Serang
 
@@ -21,8 +21,8 @@ Dokumen pelacak tahap. Perbarui hanya berdasarkan pekerjaan yang benar-benar dil
 | 07 | Prestasi, sertifikat & jurnal | Lulus | `docs/reports/PHASE-07-REPORT.md`; 5 migration Tahap 3, 5 model, 1 service, 1 policy, 7 Form Request, 3 API controller (H1–H21), 4 web controller, 14 view baru; tes 113 lulus / 584 assertions, 1 skipped; repo GitHub https://github.com/Pimda145/pimpda145-website (commit 6fb1ed36017644d49cfbb5029bb25f8965daefc0 + sync 9fd89840506cb567adda4affaeab0075279975d9) | Ya (2026-12-03) |
 | 08 | UKT, pembayaran & ujian | Lulus | `docs/reports/PHASE-08-REPORT.md`; 15 migration Tahap 4, 14 model, 1 service, 1 policy, 11 Form Request, 6 API controller (U1–U41 + R5), 2 web controller, 9 view baru; tes 141 lulus / 988 assertions (139 SQLite + 2 grup MySQL); rute 237 → 312; repo GitHub https://github.com/Pimda145/pimpda145-website (commit 2e03f3dbfe654f46b3e90fee3c882a9d686ed7f7, 420 file) | Ya (2026-12-03) |
 | 09 | Admin, laporan & notifikasi | Lulus | `docs/reports/PHASE-09-REPORT.md`; `docs/admin/ADMIN-GUIDE.md`; 5 migration Tahap 5, 5 model, 4 service, 2 seeder, 7 API controller (R1–R8, N1–N7), 6 web controller, 12 view baru; tes 163 lulus / 1107 assertions (161 SQLite + 2 grup MySQL); rute 312 → 357; 59 tabel; repo GitHub https://github.com/Pimda145/pimpda145-website (commit df911c3bec1916c0dbc2463732ee40c575bfb0e0, 465 file) + sync a557afb6 + 439110e82c23cb93296d91863ffe476eb9cdc092 | Ya (2026-12-03) |
-| 10 | QA, keamanan & UAT | Menunggu Review | `docs/reports/PHASE-10-REPORT.md`; `docs/qa/` (TEST-PLAN, TEST-MATRIX, TEST-REPORT, SECURITY-REVIEW, BUG-REGISTER, UAT-SCENARIOS draf, RELEASE-CANDIDATE); middleware SecurityHeaders, 33 tes ClassificationAccessTest, perbaikan a11y + token CSS; tes 196 lulus / 1225 assertions (194 SQLite + 2 grup MySQL), 0 gagal; repo GitHub https://github.com/Pimda145/pimpda145-website (commit 429018b6355319945bc9bb5cc8e8356094e3620a, 475 file) | Belum |
-| 11 | Deployment & pemeliharaan | Belum Dimulai | — | Belum |
+| 10 | QA, keamanan & UAT | Lulus | `docs/reports/PHASE-10-REPORT.md`; `docs/qa/` (TEST-PLAN, TEST-MATRIX, TEST-REPORT, SECURITY-REVIEW, BUG-REGISTER, UAT-SCENARIOS, RELEASE-CANDIDATE); middleware SecurityHeaders, 33 tes ClassificationAccessTest, perbaikan a11y + token CSS; tes 196 lulus / 1225 assertions (194 SQLite + 2 grup MySQL), 0 gagal; repo GitHub https://github.com/Pimda145/pimpda145-website (commit 429018b6355319945bc9bb5cc8e8356094e3620a, 475 file) + sync 41d79c5745ff84c66f8417fa5e8db649bb8ddd84 | Ya — (a) Tahap 10, (b) skenario UAT, (c) release candidate: semua disetujui 2026-12-03. CATATAN: penguji dan tanggal eksekusi UAT TIDAK disebutkan pemilik, dan eksekusi UAT BELUM dijalankan — UAT tidak dinyatakan lulus. |
+| 11 | Deployment & pemeliharaan | Sedang Dikerjakan | `docs/reports/PHASE-11-REPORT.md` (dalam pengerjaan); `docs/deployment/` (runbook, Go-Live plan DRAF, checklist produksi, pelatihan/pemeliharaan). Persiapan deployment SAJA — tanpa pembelian hosting/domain, tanpa deploy produksi, tanpa data nyata. Go-live masih TERHALANG U-015 (hosting/domain) dan U-020 (kebijakan privasi). | Belum |
 
 Status yang diperbolehkan: `Belum Dimulai`, `Sedang Dikerjakan`, `Menunggu Review`, `Menunggu Persetujuan`, `Lulus`, `Terhambat`, `Tidak Berlaku`.
 
@@ -63,6 +63,8 @@ Status yang diperbolehkan: `Belum Dimulai`, `Sedang Dikerjakan`, `Menunggu Revie
 | 2026-12-03 | 09 | Tahap 09 disetujui pemilik proyek → Lulus; di-push ke GitHub (commit df911c3bec1916c0dbc2463732ee40c575bfb0e0, 465 file) + sync a557afb6 + 439110e82c23cb93296d91863ffe476eb9cdc092 (head). | https://github.com/Pimda145/pimpda145-website | — |
 | 2026-12-03 | 10 | Tahap 10 dimulai (QA, keamanan, aksesibilitas, UAT — fokus verifikasi & perbaikan, bukan fitur baru). | `prompts/PHASE-10-QA-SECURITY.md` | — |
 | 2026-12-03 | 10 | Tahap 10 selesai dikerjakan; status Menunggu Review. Test matrix 18 REQ; 33 tes ClassificationAccessTest baru (15 klasifikasi); 5 bug hardening diperbaiki (header keamanan, drift token CSS, 12 aria-label, .env.example, celah cakupan tes); backup/restore drill dev lulus; composer audit tanpa advisory; UAT masih draf (belum disetujui/dieksekusi); release candidate belum disetujui. | `docs/reports/PHASE-10-REPORT.md`; `docs/qa/` | `php artisan test`: 194 lulus / 1205 assertions, 2 skipped; grup MySQL 2 lulus / 20 assertions; total 196 lulus / 1225 assertions, 0 gagal. Smoke live-server 25 pemeriksaan sesuai harapan; restore drill 59 tabel cocok. |
+| 2026-12-03 | 10 | Tahap 10 disetujui pemilik proyek → Lulus, beserta (b) skenario UAT dan (c) release candidate (disetujui 2026-12-03). CATATAN JUJUR: nama penguji dan tanggal eksekusi UAT TIDAK disebutkan, dan eksekusi UAT BELUM dijalankan — UAT tidak dinyatakan lulus. | Persetujuan pemilik 2026-12-03 | — |
+| 2026-12-03 | 11 | Tahap 11 dimulai sebagai PERSIAPAN deployment saja (runbook, Go-Live plan draf, checklist produksi, pelatihan/pemeliharaan). Tanpa pembelian hosting/domain, tanpa deploy produksi, tanpa data nyata. Go-live masih terhalang U-015 dan U-020. | `prompts/PHASE-11-DEPLOYMENT.md` | — |
 
 ## Cara memperbarui
 

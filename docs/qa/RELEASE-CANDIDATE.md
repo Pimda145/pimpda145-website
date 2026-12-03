@@ -1,9 +1,12 @@
 # Release Candidate Notes — Tahap 10
 
 Tanggal: 2026-12-03
-Status: **KANDIDAT — BELUM DISETUJUI.** Release candidate ini baru
-dinyatakan lulus bila pemilik proyek menyetujui Tahap 10 dan UAT
-(lihat `docs/qa/UAT-SCENARIOS.md`).
+Status: **DISETUJUI pemilik proyek 2026-12-03** (keputusan (c) — bersama
+persetujuan (a) Tahap 10 dan (b) skenario UAT). **CATATAN JUJUR:**
+penguji dan tanggal eksekusi UAT **tidak** disebutkan pemilik, dan
+eksekusi UAT **belum dijalankan** — UAT tidak dinyatakan lulus.
+Persetujuan ini **bukan** persetujuan go-live; go-live tetap menunggu
+U-020, U-015, dan Tahap 11 (lihat `docs/deployment/GO-LIVE-PLAN.md`).
 
 ## Isi kandidat
 
