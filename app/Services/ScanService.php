@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Services;
 
+use App\Exceptions\ScanException;
 use App\Models\Account;
 use App\Models\FileAsset;
 use GdImage;
@@ -42,9 +43,27 @@ class ScanService
     }
 
     /**
-     * Buat versi scan dari foto asli. Kembalikan null bila bukan foto,
-     * file tidak ditemukan, atau GD gagal mendekode/mengodekan gambar
-     * (pemanggil tetap menyimpan file asli apa adanya).
+     * Apakah GD tersedia untuk membuat scan. Bila GD tidak aktif (mis.
+     * ekstensi belum diaktifkan di php.ini XAMPP), fungsi
+     * imagecreatefromstring() tidak ada dan pemanggilannya di PHP 8
+     * melempar Error yang tidak dapat diredam @ — jadi periksa dulu di
+     * sini, jangan coba-coba memanggilnya.
+     */
+    public static function gdAvailable(): bool
+    {
+        return extension_loaded('gd') && function_exists('imagecreatefromstring');
+    }
+
+    /**
+     * Buat versi scan dari foto asli. Kembalikan null bila bukan foto
+     * atau file tidak ditemukan di storage.
+     *
+     * Bila aset ADALAH foto tetapi scan tidak dapat dibuat (GD tidak
+     * aktif di server, atau foto tidak dapat didekode/dikodekan),
+     * lempar ScanException — pemanggil mengubahnya menjadi pesan
+     * validasi yang jelas, bukan error 500. File asli tidak disentuh.
+     *
+     * @throws ScanException
      */
     public function generateScan(FileAsset $original, Account $uploader): ?FileAsset
     {
@@ -62,20 +81,36 @@ class ScanService
             return null;
         }
 
-        $image = @imagecreatefromstring($contents);
-
-        if (! $image instanceof GdImage) {
-            return null;
-        }
+        // $image sengaja diinisialisasi null: bila decode melempar,
+        // blok finally di bawah hanya membebaskan bila benar-benar
+        // sudah menjadi GdImage (sebelumnya, finally memanggil
+        // imagedestroy() tanpa guard).
+        $image = null;
 
         try {
+            if (! self::gdAvailable()) {
+                throw ScanException::gdUnavailable();
+            }
+
+            try {
+                $decoded = @imagecreatefromstring($contents);
+            } catch (\Throwable) {
+                throw ScanException::undecodable();
+            }
+
+            if (! $decoded instanceof GdImage) {
+                throw ScanException::undecodable();
+            }
+
+            $image = $decoded;
+
             $image = $this->applyExifOrientation($image, $contents, (string) $original->mime_type);
             $image = $this->enhance($image);
 
             $encoded = $this->encode($image, (string) $original->mime_type);
 
             if ($encoded === null) {
-                return null;
+                throw ScanException::undecodable();
             }
 
             $extension = strtolower(pathinfo((string) $original->original_name, PATHINFO_EXTENSION));
@@ -92,13 +127,20 @@ class ScanService
                 'uploaded_by' => $uploader->id,
             ]);
         } finally {
-            imagedestroy($image);
+            if ($image instanceof GdImage) {
+                imagedestroy($image);
+            }
         }
     }
 
     /**
      * Putar versi scan searah jarum jam sebesar 90/180/270 derajat,
      * menimpa file scan yang sama (file asli tidak disentuh).
+     * Kembalikan null bila derajat tidak valid atau file tidak ada.
+     * Bila GD tidak aktif atau scan tidak dapat didekode, lempar
+     * ScanException (bukan error 500).
+     *
+     * @throws ScanException
      */
     public function rotateScan(FileAsset $scanned, int $degrees): ?FileAsset
     {
@@ -118,25 +160,37 @@ class ScanService
             return null;
         }
 
-        $image = @imagecreatefromstring($contents);
-
-        if (! $image instanceof GdImage) {
-            return null;
-        }
+        $image = null;
 
         try {
+            if (! self::gdAvailable()) {
+                throw ScanException::gdUnavailable();
+            }
+
+            try {
+                $decoded = @imagecreatefromstring($contents);
+            } catch (\Throwable) {
+                throw ScanException::undecodable();
+            }
+
+            if (! $decoded instanceof GdImage) {
+                throw ScanException::undecodable();
+            }
+
+            $image = $decoded;
+
             // GD memutar berlawanan arah jarum jam, jadi negasikan.
             $rotated = imagerotate($image, -$degrees, 0);
 
             if (! $rotated instanceof GdImage) {
-                return null;
+                throw ScanException::undecodable();
             }
 
             $encoded = $this->encode($rotated, (string) $scanned->mime_type);
             imagedestroy($rotated);
 
             if ($encoded === null) {
-                return null;
+                throw ScanException::undecodable();
             }
 
             Storage::disk('private')->put($scanned->storage_key, $encoded);
@@ -147,7 +201,9 @@ class ScanService
 
             return $scanned->refresh();
         } finally {
-            imagedestroy($image);
+            if ($image instanceof GdImage) {
+                imagedestroy($image);
+            }
         }
     }
 

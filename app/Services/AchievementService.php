@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Services;
 
+use App\Exceptions\ScanException;
 use App\Models\Account;
 use App\Models\Achievement;
 use App\Models\AchievementFile;
@@ -16,6 +17,7 @@ use App\Models\Notification;
 use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Validation\ValidationException;
 
 /**
  * Logika prestasi, sertifikat & jurnal (Tahap 07, API-CONTRACTS §7.7).
@@ -221,6 +223,15 @@ class AchievementService
             abort(403, 'Bukti tidak dapat ditambahkan setelah prestasi disetujui atau sedang ditinjau.');
         }
 
+        // Foto bukti WAJIB punya versi scan (aturan pemilik: yang
+        // ditampilkan hanya versi scan berwarna). Bila GD tidak aktif
+        // di server, gagalkan di awal dengan pesan yang jelas — bukan
+        // error 500, dan jangan simpan baris bukti tanpa scan (tampilan
+        // displayFileAsset() akan jatuh kembali ke file asli).
+        if ($this->scans->isPhoto($asset) && ! ScanService::gdAvailable()) {
+            throw ValidationException::withMessages(['file' => ScanException::GD_UNAVAILABLE_MESSAGE]);
+        }
+
         $file = AchievementFile::query()->create([
             'achievement_id' => $achievement->id,
             'file_asset_id' => $asset->id,
@@ -235,8 +246,22 @@ class AchievementService
         // Foto bukti (jpg/jpeg/png/webp): buat turunan "mirip scan"
         // berwarna. File asli tetap utuh sebagai master; yang
         // ditampilkan di UI adalah versi scan (displayFileAsset()).
-        // Bila GD gagal, unggahan tetap berhasil tanpa versi scan.
-        $scanned = $this->scans->generateScan($asset, $account);
+        // Bila scan gagal dibuat (mis. foto rusak), hapus baris bukti
+        // yang baru dibuat supaya tidak ada bukti foto tanpa scan —
+        // file asli tetap tersimpan dan dapat dilampirkan ulang.
+        try {
+            $scanned = $this->scans->generateScan($asset, $account);
+        } catch (ScanException $e) {
+            $file->delete();
+
+            throw ValidationException::withMessages(['file' => $e->getMessage()]);
+        }
+
+        if ($scanned === null && $this->scans->isPhoto($asset)) {
+            $file->delete();
+
+            throw ValidationException::withMessages(['file' => ScanException::UNDECODABLE_MESSAGE]);
+        }
 
         if ($scanned !== null) {
             $file->update(['scanned_file_asset_id' => $scanned->id]);
@@ -287,7 +312,11 @@ class AchievementService
         $scanned = $file->scannedFileAsset;
 
         if ($scanned === null) {
-            $scanned = $this->scans->generateScan($file->fileAsset, $account);
+            try {
+                $scanned = $this->scans->generateScan($file->fileAsset, $account);
+            } catch (ScanException $e) {
+                abort(422, $e->getMessage());
+            }
 
             if ($scanned === null) {
                 abort(422, 'Bukti ini bukan foto, sehingga tidak dapat diputar sebagai scan.');
@@ -296,7 +325,11 @@ class AchievementService
             $file->update(['scanned_file_asset_id' => $scanned->id]);
         }
 
-        $rotated = $this->scans->rotateScan($scanned, $degrees);
+        try {
+            $rotated = $this->scans->rotateScan($scanned, $degrees);
+        } catch (ScanException $e) {
+            abort(422, $e->getMessage());
+        }
 
         if ($rotated === null) {
             abort(422, 'Versi scan tidak dapat diputar.');
