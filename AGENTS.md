@@ -27,7 +27,7 @@ Jangan mengubah status **Menunggu Keputusan** atau **Rekomendasi** menjadi **Dis
 - Siswa memakai Melati cokelat 1–4; Kader Dasar tanpa Melati; Kader Muda–Utama memakai Melati merah 1–4; Pendekar memakai Melati 1–5, tetapi desain/warna visualnya menunggu referensi resmi.
 - Semua Kader dan Pendekar harus mendapatkan akses ke modul pengelolaan cabang latihan. Jangan mengubah keputusan ini menjadi pembatasan hanya untuk Kader/Pendekar tertentu atau hanya cabang yang dibuat sendiri tanpa persetujuan.
 - UKT terdiri atas UKT Pimda dan UKT Cabang; mencakup ujian teori online dan ujian praktik langsung.
-- Alur pengesahan UKT: penguji menginput nilai → penanggung jawab memeriksa → pejabat organisasi berwenang mengesahkan. Tingkatan anggota baru berubah setelah pengesahan final.
+- Kenaikan tingkat UKT otomatis (D-021, 2026-12-03): anggota yang terdaftar dan mengikuti ujian naik otomatis ke tingkat tujuan tanpa pengesahan dan tanpa melihat nilai. Nilai tetap dicatat, sertifikat tetap diterbitkan, riwayat kenaikan tetap dicatat.
 - Desain mengikuti identitas resmi Tapak Suci. Jangan mengarang logo, lambang, Melati Pendekar, warna resmi, sejarah, struktur organisasi, nama pejabat, biaya, rekening, atau ketentuan organisasi.
 - Dashboard memakai navigasi hamburger/sidebar yang dapat dibuka dan ditutup serta responsif.
 - Admin tidak dapat melihat password asli anggota. Gunakan hashing dan mekanisme reset.
@@ -43,7 +43,7 @@ Klasifikasi keanggotaan adalah data organisasi yang disepakati. Izin teknis adal
 - Semua Kader dan Pendekar tetap memperoleh akses modul pengelolaan cabang.
 - Cakupan record/data cabang yang dapat dilihat atau diubah harus mengikuti keputusan bisnis yang sudah ada; bila belum jelas, catat sebagai pertanyaan terbuka dan jangan memperluas paparan data pribadi.
 - Semua otorisasi harus diperiksa di backend pada setiap halaman, API, unduhan, ekspor, dan tindakan tulis. Menyembunyikan menu frontend bukan keamanan.
-- Tindakan sensitif seperti pengesahan hasil UKT, perubahan tingkatan, verifikasi pembayaran, dan pengaturan izin harus memakai pemeriksaan izin khusus serta audit log.
+- Tindakan sensitif seperti kenaikan tingkat UKT otomatis, perubahan tingkatan, verifikasi pembayaran, dan pengaturan izin harus memakai pemeriksaan izin khusus serta audit log.
 
 ## 5. Aturan menjaga scope dan pekerjaan yang sudah ada
 
@@ -68,7 +68,7 @@ Klasifikasi keanggotaan adalah data organisasi yang disepakati. Izin teknis adal
 - File privat tidak boleh dapat diakses melalui URL publik yang mudah ditebak.
 - Terapkan validasi jenis/ukuran/isi file upload; jangan percaya MIME dari browser saja.
 - Gunakan soft delete/arsip untuk data historis penting; aturan penghapusan data pribadi harus terdokumentasi.
-- Audit perubahan NBDTS/akun, tingkatan, izin, cabang, pembayaran, nilai, pengesahan UKT, sertifikat, dan ekspor data sensitif.
+- Audit perubahan NBDTS/akun, tingkatan, izin, cabang, pembayaran, nilai, kenaikan tingkat UKT otomatis, sertifikat, dan ekspor data sensitif.
 - Simpan secret/API key hanya di environment/config secret, bukan source control. Sediakan `.env.example` tanpa kredensial nyata.
 - Terapkan mitigasi SQL injection, XSS, CSRF (sesuai arsitektur), session fixation, brute force, IDOR/akses record tanpa izin, dan file upload berbahaya.
 - Sediakan backup database dan file privat, serta uji prosedur restore.
