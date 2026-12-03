@@ -72,7 +72,7 @@ anggota nyata yang diunggah.
 | Status UAT diperbarui | `docs/qa/UAT-SCENARIOS.md` | ADA | Disetujui, belum dieksekusi |
 | Status RC diperbarui | `docs/qa/RELEASE-CANDIDATE.md` | ADA | Disetujui, bukan go-live |
 | Status proyek | `PROJECT-STATUS.md` | ADA | Tahap 10 Lulus, Tahap 11 Menunggu Review |
-| Push GitHub | https://github.com/Pimda145/pimpda145-website | ADA | Lihat §5 |
+| Push GitHub | https://github.com/Pimda145/pimpda145-website | ADA | Commit `3b62294fc179fce370a15a0e288f94a301f63ced` "Phase 11: deployment preparation", 480 file; remote head terverifikasi via `list_commits`; sync record 13 entri |
 
 ## 4. File yang berubah
 
