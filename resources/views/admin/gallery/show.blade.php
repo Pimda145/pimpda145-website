@@ -38,7 +38,7 @@
                         <form method="POST" action="{{ route('admin.gallery.items.destroy', $item) }}">
                             @csrf
                             @method('DELETE')
-                            <input type="text" name="reason" placeholder="Alasan penghapusan" required maxlength="500">
+                            <input type="text" name="reason" placeholder="Alasan penghapusan" required maxlength="500" aria-label="Alasan penghapusan item galeri">
                             <button class="btn" type="submit">Hapus Item</button>
                         </form>
                     </figure>

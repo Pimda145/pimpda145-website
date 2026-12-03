@@ -244,3 +244,38 @@ curl -s -b $JAR -o /dev/null -w "logout dengan token: %{http_code}\n" \
   yang diserahkan langsung.
 - Repo Git belum memiliki commit (ditunda sejak Tahap 00 menunggu
   persetujuan pemilik/identitas Git).
+
+## 10. Varian XAMPP Windows (laptop pemilik — terverifikasi jalan)
+
+Bagian ini ditambahkan Tahap 10 berdasarkan konfigurasi laptop
+pemilik yang sudah terbukti jalan. **Jangan** ubah perilaku yang
+sudah jalan di laptop; bagian ini hanya mendokumentasikannya.
+
+- XAMPP dengan PHP 8.3 dan MySQL; Apache tidak dipakai — aplikasi
+  dijalankan lewat `php artisan serve` (jadi masalah `httpd.exe`
+  Apache yang hilang tidak menghalangi).
+- Database: MySQL user `root` **tanpa password**, database
+  `pimpda145_dev` (dibuat manual di phpMyAdmin/shell XAMPP).
+- `.env` laptop (perbedaan dari §3 di atas):
+
+```
+DB_CONNECTION=mysql
+DB_HOST=127.0.0.1
+DB_PORT=3306
+DB_DATABASE=pimpda145_dev
+DB_USERNAME=root
+DB_PASSWORD=
+```
+
+- Akun Admin awal `1.145` sudah dibuat di laptop via
+  `php artisan pimpda145:create-admin`.
+- Perangkap yang sudah dialami dan diperbaiki di laptop:
+  `composer install` lambat/gagal mengunduh paket dari dist bila
+  ekstensi `zip` PHP belum aktif — aktifkan `extension=zip` di
+  `C:\xampp\php\php.ini` lalu jalankan ulang `composer install`.
+- Perintah yang sama dengan §4–§7 berlaku: `php artisan
+  migrate:fresh --seed` (dev saja), `php artisan test`,
+  `php artisan serve --port=8000`.
+- Peringatan: konfigurasi `root` tanpa password hanya untuk laptop
+  pengembangan lokal. **Jangan** dipakai untuk server yang dapat
+  diakses jaringan/produksi (lihat §7 dan Tahap 11).

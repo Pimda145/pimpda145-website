@@ -32,7 +32,7 @@
                             </label><br>
                         @endforeach
                     @else
-                        <textarea name="answers[{{ $question['question_id'] }}][answer_text]" rows="4">{{ old('answers.'.$question['question_id'].'.answer_text', $answers[$question['question_id']]->answer_text ?? '') }}</textarea>
+                        <textarea name="answers[{{ $question['question_id'] }}][answer_text]" rows="4" aria-label="Jawaban esai soal {{ $index + 1 }}">{{ old('answers.'.$question['question_id'].'.answer_text', $answers[$question['question_id']]->answer_text ?? '') }}</textarea>
                     @endif
                 </div>
             @endforeach

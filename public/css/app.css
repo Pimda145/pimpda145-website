@@ -2,16 +2,16 @@
     /* Design tokens — DESIGN-TOKENS.md §6.2 kanonik (Tahap 04).
        Warna brand resmi BELUM diberikan (U-001): palet netral sementara.
        Aksen #33566B ditandai bukan warna resmi dan mudah diganti. */
-    --color-bg: #f4f5f6;
-    --color-surface: #ffffff;
-    --color-surface-muted: #eceef0;
-    --color-text: #1c2530;
-    --color-muted: #5b6773;
-    --color-border: #d3d8dd;
-    --color-accent: #33566b;
-    --color-accent-contrast: #ffffff;
-    --color-danger: #a33a3a;
-    --color-success: #2e6b45;
+    --color-bg: #F5F5F4;
+    --color-surface: #FFFFFF;
+    --color-surface-muted: #EDEDEC;
+    --color-text: #1C1C1A;
+    --color-muted: #575753;
+    --color-border: #D4D4D2;
+    --color-accent: #33566B;
+    --color-accent-contrast: #FFFFFF;
+    --color-danger: #8F1D13;
+    --color-success: #1F5C2E;
     --radius-sm: 4px;
     --radius-md: 8px;
     --radius-lg: 12px;
@@ -139,8 +139,8 @@ a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible
 .btn-primary { background: var(--color-accent); border-color: var(--color-accent); color: var(--color-accent-contrast); }
 
 .alert { padding: var(--space-3) var(--space-4); border-radius: var(--radius-sm); margin-bottom: var(--space-4); }
-.alert-success { background: #e6f2ea; border: 1px solid var(--color-success); color: var(--color-success); }
-.alert-error { background: #f9e9e9; border: 1px solid var(--color-danger); color: var(--color-danger); }
+.alert-success { background: #E6F2E9; border: 1px solid var(--color-success); color: var(--color-success); }
+.alert-error { background: #FBE7E5; border: 1px solid var(--color-danger); color: var(--color-danger); }
 
 .badge {
     display: inline-block;

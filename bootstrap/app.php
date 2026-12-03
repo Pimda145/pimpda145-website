@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Middleware\EnsureAccountActive;
+use App\Http\Middleware\SecurityHeaders;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
@@ -14,6 +15,9 @@ return Application::configure(basePath: dirname(__DIR__))
         health: '/up',
     )
     ->withMiddleware(function (Middleware $middleware): void {
+        // Header keamanan dasar pada setiap respons (Tahap 10).
+        $middleware->append(SecurityHeaders::class);
+
         $middleware->alias([
             // Menegakkan status akun pada setiap request terautentikasi
             // (API-CONTRACTS.md §2.2): akun ditangguhkan/nonaktif/terkunci

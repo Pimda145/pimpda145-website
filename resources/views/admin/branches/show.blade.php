@@ -57,13 +57,13 @@
                                             @endif
                                         @endforeach
                                     </select>
-                                    <input type="date" name="effective_date" value="{{ now()->toDateString() }}" required>
+                                    <input type="date" name="effective_date" value="{{ now()->toDateString() }}" required aria-label="Tanggal efektif pindah cabang">
                                     <button class="btn" type="submit">Pindah</button>
                                 </form>
                                 <form method="POST" action="{{ route('admin.branches.roster.remove', [$branch, $membership]) }}" style="display:inline;">
                                     @csrf
-                                    <input type="date" name="end_date" value="{{ now()->toDateString() }}" required>
-                                    <input type="text" name="reason" placeholder="Alasan" required maxlength="500">
+                                    <input type="date" name="end_date" value="{{ now()->toDateString() }}" required aria-label="Tanggal akhir afiliasi cabang">
+                                    <input type="text" name="reason" placeholder="Alasan" required maxlength="500" aria-label="Alasan mengakhiri afiliasi cabang">
                                     <button class="btn" type="submit">Akhiri</button>
                                 </form>
                             </td>
@@ -119,7 +119,7 @@
                                 @if($session->status !== 'cancelled')
                                     <form method="POST" action="{{ route('admin.branches.sessions.cancel', [$branch, $session]) }}" style="display:inline;">
                                         @csrf
-                                        <input type="text" name="reason" placeholder="Alasan pembatalan" required maxlength="500">
+                                        <input type="text" name="reason" placeholder="Alasan pembatalan" required maxlength="500" aria-label="Alasan pembatalan sesi latihan">
                                         <button class="btn" type="submit">Batalkan</button>
                                     </form>
                                 @endif

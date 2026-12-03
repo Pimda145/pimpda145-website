@@ -112,12 +112,12 @@
                     @endif
                     <form method="POST" action="{{ route('admin.ukt.payments.verify', [$event, $payment]) }}" style="display:inline">
                         @csrf
-                        <input type="text" name="verified_transaction_reference" placeholder="Referensi transaksi terverifikasi" maxlength="255">
+                        <input type="text" name="verified_transaction_reference" placeholder="Referensi transaksi terverifikasi" maxlength="255" aria-label="Referensi transaksi terverifikasi">
                         <button class="btn btn-primary" type="submit">Verifikasi</button>
                     </form>
                     <form method="POST" action="{{ route('admin.ukt.payments.reject', [$event, $payment]) }}" style="display:inline">
                         @csrf
-                        <input type="text" name="rejection_reason" placeholder="Alasan penolakan (wajib)" required maxlength="1000">
+                        <input type="text" name="rejection_reason" placeholder="Alasan penolakan (wajib)" required maxlength="1000" aria-label="Alasan penolakan pembayaran">
                         <button class="btn" type="submit">Tolak</button>
                     </form>
                 </div>
@@ -180,26 +180,26 @@
                     <span class="muted">Teori: {{ $result->theory_score ?? '—' }} &middot; Praktik: {{ $result->practical_score ?? '—' }} &middot; Akhir: {{ $result->final_score ?? '—' }} &middot; {{ $result->result_status }} / {{ $result->review_status }} / {{ $result->approval_status }}</span>
                     <form method="POST" action="{{ route('admin.ukt.results.review', [$event, $result]) }}" style="display:inline">
                         @csrf
-                        <select name="decision" required>
+                        <select name="decision" required aria-label="Keputusan tinjauan hasil UKT">
                             <option value="ready_for_approval">Siap disahkan</option>
                             <option value="return_for_correction">Kembalikan untuk koreksi</option>
                         </select>
-                        <input type="text" name="note" placeholder="Catatan / alasan" maxlength="2000">
+                        <input type="text" name="note" placeholder="Catatan / alasan" maxlength="2000" aria-label="Catatan tinjauan hasil UKT">
                         <button class="btn" type="submit">Tinjau</button>
                     </form>
                     <form method="POST" action="{{ route('admin.ukt.results.approve', [$event, $result]) }}" style="display:inline">
                         @csrf
-                        <select name="decision" required>
+                        <select name="decision" required aria-label="Keputusan pengesahan hasil UKT">
                             <option value="approved">Sahkan</option>
                             <option value="rejected">Tolak pengesahan</option>
                         </select>
-                        <select name="target_level_id">
+                        <select name="target_level_id" aria-label="Tingkatan yang dituju setelah pengesahan">
                             <option value="">— Tingkatan dituju (dari event) —</option>
                             @foreach($levels as $level)
                                 <option value="{{ $level->id }}" @selected((int) $result->target_level_id === (int) $level->id)>{{ $level->name }}</option>
                             @endforeach
                         </select>
-                        <input type="text" name="note" placeholder="Catatan / alasan" maxlength="2000">
+                        <input type="text" name="note" placeholder="Catatan / alasan" maxlength="2000" aria-label="Catatan pengesahan hasil UKT">
                         <button class="btn btn-primary" type="submit">Putuskan Pengesahan</button>
                     </form>
                 </div>
